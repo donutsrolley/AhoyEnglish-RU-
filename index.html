@@ -222,6 +222,26 @@ select,input[type=date]{font:inherit;font-size:16px;padding:8px 10px;border:2px 
 .week{display:flex;justify-content:space-between;margin-top:8px}
 .week div{text-align:center;font-size:12px;font-weight:700;color:var(--muted)}
 .week div i{display:block;font-style:normal;font-size:22px;margin-bottom:2px}
+.gloss{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:2px 0 12px}
+.gloss span{background:#ecfeff;border:1.5px solid #a5f3fc;color:#155e75;border-radius:10px;padding:4px 9px;font-size:15px}
+
+/* Lernkarten */
+.fc{margin:16px 0 14px;border:3px solid var(--line);border-bottom-width:6px;border-radius:24px;background:#fff;padding:30px 18px;text-align:center;transition:background .2s,border-color .2s}
+.fc small{color:var(--muted);font-weight:700;font-size:15px}
+.fc-de{font-size:30px;font-weight:800;margin-top:12px;line-height:1.25}
+.fc-en{margin-top:18px;font-size:24px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.fc-en .spk{width:46px;height:46px;flex-basis:46px;font-size:20px}
+.fc-line{width:60%;height:2px;background:var(--line);margin-bottom:6px}
+.fc.good{background:var(--ok-bg);border-color:#4ade80;animation:pop .35s}
+.fc.bad{background:var(--bad-bg);border-color:#f87171;animation:shake .3s}
+.heard{text-align:center;color:var(--muted);font-size:16px;min-height:24px}
+.btn.mic{font-size:20px;padding:18px}
+.btn.mic.on{background:#ea580c;border-bottom-color:#c2410c;animation:bob 1s ease-in-out infinite}
+.dots{display:flex;gap:3px;margin-top:4px}
+.dots i{width:8px;height:8px;border-radius:50%;background:#e5e7eb}
+.dots i.on{background:var(--ok)}
+.tab{position:relative}
+.tbadge{position:absolute;top:4px;left:calc(50% + 6px);background:var(--bad);color:#fff;font-size:11px;font-weight:800;min-width:18px;height:18px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 4px}
 
 </style>
 </head>
@@ -230,8 +250,9 @@ select,input[type=date]{font:inherit;font-size:16px;padding:8px 10px;border:2px 
 
 <nav class="tabs"><div class="inner">
   <button class="tab on" data-v="home"><span class="ic">🏠</span>Lernen</button>
-  <button class="tab" data-v="book"><span class="ic">📖</span>Spickzettel</button>
+  <button class="tab" data-v="cards"><span class="ic">🃏</span>Karten</button>
   <button class="tab" data-v="listen"><span class="ic">🎧</span>Hören</button>
+  <button class="tab" data-v="book"><span class="ic">📖</span>Spickzettel</button>
   <button class="tab" data-v="me"><span class="ic">👤</span>Profil</button>
 </div></nav>
 
@@ -243,694 +264,691 @@ select,input[type=date]{font:inherit;font-size:16px;padding:8px 10px;border:2px 
 
 <script>
 const LANG = "ru";
-// ===== УЧЕБНЫЙ МАТЕРИАЛ (русская версия) =====
-// Элемент: [английский, русский, подсказка (необязательно)]
+// ===== LERNINHALTE (Anfänger) – Deutsch + Russisch in einer Datei =====
+// Prinzip: pro Lektion ~5 neue Dinge. Erst einzelne Wörter, dann kurze Sätze aus diesen Wörtern.
+// Item: [englisch, deutsch, russisch, tippDE, tippRU]
 
-const UNITS = [
-{ title: "Вежливо и уверенно", emoji: "👋", color: "#14b8a6", lessons: [
-  { t: "Вежливые просьбы", items: [
-    ["Excuse me, could you help me, please?", "Извините, не могли бы вы мне помочь?"],
-    ["Sorry to bother you.", "Простите за беспокойство."],
-    ["Could you tell me the way to the pool?", "Не подскажете, как пройти к бассейну?", "С «Could you tell me …?» любой вопрос звучит вежливее."],
-    ["Would you mind helping me?", "Вас не затруднит мне помочь?", "«Would you mind …ing?» — очень вежливо. Ответ «No, not at all!» значит «Нет, совсем не затруднит» — то есть ДА, помогу!"],
-    ["Is it OK if I sit here?", "Можно я здесь сяду?"],
-    ["Thank you so much for your help.", "Большое спасибо за помощь."],
-    ["You're very kind.", "Вы очень любезны."],
+const RAW_UNITS = [
+{ title: ["Höflich sein", "Вежливость"], emoji: "👋", color: "#14b8a6", lessons: [
+  { t: ["Wichtige Wörter", "Важные слова"], items: [
+    ["please", "bitte", "пожалуйста"],
+    ["thank you", "danke", "спасибо"],
+    ["sorry", "Entschuldigung / Tut mir leid", "извините / простите", "„Sorry“ sagt man, wenn man etwas falsch gemacht hat.", "«Sorry» говорят, когда что-то сделали не так."],
+    ["excuse me", "Entschuldigung (zum Ansprechen)", "извините (чтобы обратиться)", "„Excuse me“ sagt man, um jemanden anzusprechen oder vorbeizugehen.", "«Excuse me» говорят, чтобы обратиться к кому-то или пройти мимо."],
+    ["help", "Hilfe / helfen", "помощь / помогать"],
+    ["slowly", "langsam", "медленно"],
   ]},
-  { t: "Не поняли?", items: [
-    ["Sorry, I didn't catch that.", "Простите, я не расслышал(а).", "«to catch» здесь значит «расслышать, уловить»."],
-    ["Could you say that again, please?", "Не могли бы вы повторить?"],
-    ["Could you speak more slowly, please?", "Говорите, пожалуйста, помедленнее.", "Самая важная фраза поездки! 😉"],
-    ["What do you mean?", "Что вы имеете в виду?"],
-    ["How do you spell that?", "Как это пишется?"],
-    ["Sorry, my English is not very good.", "Извините, мой английский не очень хороший."],
-    ["Could you show me, please?", "Не могли бы вы мне показать?"],
+  { t: ["Danke & bitte", "Спасибо и пожалуйста"], items: [
+    ["Thank you very much!", "Vielen Dank!", "Большое спасибо!"],
+    ["You're welcome.", "Gern geschehen.", "Пожалуйста. (в ответ на спасибо)"],
+    ["No problem.", "Kein Problem.", "Без проблем."],
+    ["Here you are.", "Bitte schön. (beim Geben)", "Вот, пожалуйста. (когда что-то даёте)"],
+    ["Can you help me?", "Können Sie mir helfen?", "Вы можете мне помочь?"],
   ]},
-  { t: "Как ответить", items: [
-    ["I'm afraid not.", "К сожалению, нет.", "«I'm afraid …» здесь значит «к сожалению», а не «я боюсь»!"],
-    ["I'm not sure.", "Я не уверен(а)."],
-    ["That sounds great!", "Звучит отлично!"],
-    ["It doesn't matter.", "Ничего страшного."],
-    ["Never mind.", "Не важно. / Ничего."],
-    ["I agree.", "Я согласен (согласна)."],
-    ["Sure, go ahead!", "Конечно, пожалуйста!", "Так отвечают, когда кто-то спрашивает разрешения (например, сесть рядом)."],
-    ["Here you are.", "Вот, пожалуйста. (когда что-то даёте)"],
+  { t: ["Nicht verstanden?", "Не поняли?"], items: [
+    ["I don't understand.", "Ich verstehe nicht.", "Я не понимаю."],
+    ["Slowly, please.", "Langsam, bitte.", "Медленнее, пожалуйста.", "Der wichtigste Satz der Reise! 😉", "Самая важная фраза поездки! 😉"],
+    ["Can you repeat that?", "Können Sie das wiederholen?", "Можете повторить?"],
+    ["I speak a little English.", "Ich spreche ein bisschen Englisch.", "Я немного говорю по-английски."],
+    ["What does this mean?", "Was bedeutet das?", "Что это значит?"],
   ]},
-  { t: "Желания и чувства", items: [
-    ["Could I ask you something?", "Можно вас кое о чём спросить?"],
-    ["Do you mind if I open the window?", "Вы не против, если я открою окно?"],
-    ["I'd prefer something quieter.", "Я бы выбрал(а) что-нибудь потише."],
-    ["Let me think.", "Дайте подумать."],
-    ["I'm looking forward to the trip.", "Я с нетерпением жду поездки."],
-    ["I'm a bit tired.", "Я немного устал(а)."],
-    ["I'm really happy to be here.", "Я очень рад(а) быть здесь."],
+  { t: ["Ja & nein", "Да и нет"], items: [
+    ["Yes, please.", "Ja, gerne.", "Да, пожалуйста."],
+    ["No, thank you.", "Nein, danke.", "Нет, спасибо."],
+    ["maybe", "vielleicht", "может быть"],
+    ["Of course!", "Natürlich!", "Конечно!"],
+    ["I don't know.", "Ich weiß es nicht.", "Я не знаю."],
   ]},
-  { t: "Диалог", dialog: "gangway" },
+  { t: ["Gespräch", "Диалог"], dialog: "gangway" },
 ]},
 
-{ title: "Числа и деньги", emoji: "💵", color: "#f59e0b", lessons: [
-  { t: "Числа 1–10", items: [
-    ["one", "один"], ["two", "два"], ["three", "три"], ["four", "четыре"], ["five", "пять"],
-    ["six", "шесть"], ["seven", "семь"], ["eight", "восемь"], ["nine", "девять"], ["ten", "десять"],
+{ title: ["Zahlen & Geld", "Числа и деньги"], emoji: "💵", color: "#f59e0b", lessons: [
+  { t: ["Zahlen 1–5", "Числа 1–5"], items: [
+    ["one", "eins", "один"], ["two", "zwei", "два"], ["three", "drei", "три"], ["four", "vier", "четыре"], ["five", "fünf", "пять"],
   ]},
-  { t: "Большие числа", items: [
-    ["twelve", "двенадцать"],
-    ["fifteen", "пятнадцать", "Осторожно: fifteen (15) звучит почти как fifty (50)! В «-teen» ударение на конце."],
-    ["twenty", "двадцать"],
-    ["twenty-five", "двадцать пять"],
-    ["thirty", "тридцать"],
-    ["fifty", "пятьдесят"],
-    ["a hundred", "сто"],
+  { t: ["Zahlen 6–10", "Числа 6–10"], items: [
+    ["six", "sechs", "шесть"], ["seven", "sieben", "семь"], ["eight", "acht", "восемь"], ["nine", "neun", "девять"], ["ten", "zehn", "десять"],
   ]},
-  { t: "Сколько стоит?", items: [
-    ["How much is it?", "Сколько это стоит?"],
-    ["How much is this?", "Сколько стоит вот это?"],
-    ["It's ten dollars.", "Это стоит десять долларов.", "В Сингапуре платят сингапурскими долларами (SGD, S$)."],
-    ["That's too expensive.", "Это слишком дорого."],
-    ["That's cheap!", "Это дёшево!"],
-    ["price", "цена"],
-    ["money", "деньги"],
+  { t: ["Größere Zahlen", "Большие числа"], items: [
+    ["fifteen", "fünfzehn", "пятнадцать", "Achtung: fifteen (15) klingt fast wie fifty (50)! Bei „-teen“ wird hinten betont.", "Осторожно: fifteen (15) звучит почти как fifty (50)! В «-teen» ударение на конце."],
+    ["twenty", "zwanzig", "двадцать"],
+    ["thirty", "dreißig", "тридцать"],
+    ["fifty", "fünfzig", "пятьдесят"],
+    ["a hundred", "hundert", "сто"],
   ]},
-  { t: "Оплата", items: [
-    ["Can I pay by card?", "Можно оплатить картой?"],
-    ["cash", "наличные"],
-    ["credit card", "кредитная карта"],
-    ["change", "сдача"],
-    ["receipt", "чек"],
-    ["Where is an ATM?", "Где здесь банкомат?"],
-    ["Where can I change money?", "Где можно обменять деньги?"],
+  { t: ["Geld-Wörter", "Слова про деньги"], items: [
+    ["money", "Geld", "деньги"],
+    ["price", "Preis", "цена"],
+    ["cash", "Bargeld", "наличные"],
+    ["card", "Karte", "карта"],
+    ["change", "Wechselgeld", "сдача"],
   ]},
-  { t: "Диалог", dialog: "market" },
+  { t: ["Was kostet das?", "Сколько стоит?"], items: [
+    ["How much is it?", "Wie viel kostet das?", "Сколько это стоит?"],
+    ["It's ten dollars.", "Es kostet zehn Dollar.", "Это стоит десять долларов.", "In Singapur zahlt man mit Singapur-Dollar (S$).", "В Сингапуре платят сингапурскими долларами (S$)."],
+    ["That's too expensive.", "Das ist zu teuer.", "Это слишком дорого."],
+    ["Cash or card?", "Bar oder mit Karte?", "Наличными или картой?"],
+    ["By card, please.", "Mit Karte, bitte.", "Картой, пожалуйста."],
+  ]},
+  { t: ["Gespräch", "Диалог"], dialog: "market" },
 ]},
 
-{ title: "Время и дни", emoji: "⏰", color: "#8b5cf6", lessons: [
-  { t: "Который час?", items: [
-    ["What time is it?", "Который час?"],
-    ["It's ten o'clock.", "Сейчас десять часов."],
-    ["It's half past nine.", "Сейчас половина десятого (9:30).", "«half past nine» = 9:30. В английском считают от прошедшего часа (девять и половина), а в русском — до следующего (половина десятого)."],
-    ["It's quarter past two.", "Сейчас четверть третьего (2:15)."],
-    ["It's quarter to six.", "Сейчас без четверти шесть (5:45)."],
-    ["minute", "минута"],
-    ["hour", "час"],
+{ title: ["Uhrzeit & Tage", "Время и дни"], emoji: "⏰", color: "#8b5cf6", lessons: [
+  { t: ["Zeit-Wörter", "Слова о времени"], items: [
+    ["time", "Zeit / Uhrzeit", "время"],
+    ["hour", "Stunde", "час"],
+    ["minute", "Minute", "минута"],
+    ["today", "heute", "сегодня"],
+    ["tomorrow", "morgen", "завтра"],
   ]},
-  { t: "Утро и вечер", items: [
-    ["in the morning", "утром"],
-    ["in the afternoon", "днём (после обеда)"],
-    ["in the evening", "вечером"],
-    ["at night", "ночью"],
-    ["am", "до полудня (0–12 ч)", "На корабле пишут, например, «8 am» = 8 утра."],
-    ["pm", "после полудня (12–24 ч)", "«5:30 pm» = 17:30. Просто прибавьте 12!"],
-    ["at seven pm", "в 19 часов"],
+  { t: ["Tageszeiten", "Время суток"], items: [
+    ["morning", "Morgen / Vormittag", "утро"],
+    ["afternoon", "Nachmittag", "день (после обеда)"],
+    ["evening", "Abend", "вечер"],
+    ["night", "Nacht", "ночь"],
+    ["late", "spät", "поздно"],
   ]},
-  { t: "Сегодня и завтра", items: [
-    ["today", "сегодня"],
-    ["tomorrow", "завтра"],
-    ["yesterday", "вчера"],
-    ["day", "день"],
-    ["week", "неделя"],
-    ["early", "рано"],
-    ["late", "поздно"],
-    ["I'm late!", "Я опаздываю!"],
+  { t: ["Wie spät ist es?", "Который час?"], items: [
+    ["What time is it?", "Wie spät ist es?", "Который час?"],
+    ["It's ten o'clock.", "Es ist zehn Uhr.", "Сейчас десять часов."],
+    ["at eight am", "um 8 Uhr morgens", "в 8 утра", "„am“ = vormittags (0–12 Uhr). Steht oft auf dem Tagesprogramm vom Schiff.", "«am» = до полудня (0–12 ч). Часто пишут в программе дня на корабле."],
+    ["at five pm", "um 17 Uhr", "в 17 часов", "„pm“ = nachmittags/abends. Einfach 12 dazurechnen: 5 pm = 17 Uhr.", "«pm» = после полудня. Просто прибавьте 12: 5 pm = 17 часов."],
+    ["It's half past nine.", "Es ist halb zehn. (9:30)", "Сейчас половина десятого. (9:30)", "Vorsicht: „half past nine“ = 9:30. Englisch zählt von der Stunde davor!", "«half past nine» = 9:30. В английском считают от прошедшего часа!"],
   ]},
-  { t: "Часы работы и отправление", items: [
-    ["What time does it open?", "Во сколько открывается?"],
-    ["When does it close?", "Когда закрывается?"],
-    ["It's open until ten pm.", "Открыто до 22 часов."],
-    ["What time do we have to be back?", "Во сколько нам нужно вернуться?"],
-    ["All aboard time is five thirty pm.", "Все должны быть на борту в 17:30.", "«All aboard time» — время, к которому нужно обязательно вернуться на корабль. Очень важно!"],
-    ["How long does it take?", "Сколько времени это занимает?"],
+  { t: ["Pünktlich sein", "Не опоздать"], items: [
+    ["all aboard time", "Zeit, zu der man wieder an Bord sein muss", "время, когда надо вернуться на борт", "Super wichtig auf der Kreuzfahrt! Wer zu spät kommt, verpasst das Schiff.", "Очень важно в круизе! Кто опоздает — пропустит корабль."],
+    ["I'm late!", "Ich bin spät dran!", "Я опаздываю!"],
+    ["When does it open?", "Wann öffnet es?", "Когда открывается?"],
+    ["When does it close?", "Wann schließt es?", "Когда закрывается?"],
+    ["Don't be late!", "Komm nicht zu spät!", "Не опаздывайте!"],
   ]},
-  { t: "Диалог", dialog: "time" },
+  { t: ["Gespräch", "Диалог"], dialog: "time" },
 ]},
 
-{ title: "На борту", emoji: "🚢", color: "#0ea5e9", lessons: [
-  { t: "На корабле", items: [
-    ["ship", "корабль"],
-    ["cabin", "каюта"],
-    ["deck", "палуба"],
-    ["cabin number", "номер каюты"],
-    ["cruise card", "круизная карта (ключ от каюты и пропуск)"],
-    ["captain", "капитан"],
-    ["crew", "экипаж"],
-    ["passenger", "пассажир"],
+{ title: ["An Bord", "На борту"], emoji: "🚢", color: "#0ea5e9", lessons: [
+  { t: ["Auf dem Schiff", "На корабле"], items: [
+    ["ship", "Schiff", "корабль"],
+    ["cabin", "Kabine", "каюта"],
+    ["deck", "Deck", "палуба"],
+    ["captain", "Kapitän", "капитан"],
+    ["crew", "Besatzung / Crew", "экипаж"],
   ]},
-  { t: "Где …? (на борту)", items: [
-    ["Where is my cabin?", "Где моя каюта?"],
-    ["Which deck is the pool on?", "На какой палубе бассейн?"],
-    ["elevator", "лифт", "Британцы говорят также «lift»."],
-    ["stairs", "лестница"],
-    ["Guest Services", "служба гостей (ресепшн на борту)"],
-    ["upstairs", "наверху / наверх"],
-    ["downstairs", "внизу / вниз"],
+  { t: ["Noch mehr Wörter", "Ещё слова"], items: [
+    ["cruise card", "Bordkarte", "круизная карта", "Die Bordkarte ist Kabinenschlüssel, Ausweis und Geldbörse an Bord zugleich!", "Круизная карта — это и ключ от каюты, и пропуск, и «кошелёк» на борту!"],
+    ["pool", "Pool / Schwimmbad", "бассейн"],
+    ["elevator", "Aufzug", "лифт", "Briten sagen auch „lift“.", "Британцы говорят также «lift»."],
+    ["stairs", "Treppe", "лестница"],
+    ["Guest Services", "Gästeservice (Rezeption an Bord)", "служба гостей (ресепшн на борту)"],
   ]},
-  { t: "Безопасность", items: [
-    ["safety drill", "учебная тревога", "Её ещё называют «muster drill». В первый день она обязательна!"],
-    ["life jacket", "спасательный жилет"],
-    ["muster station", "пункт сбора (при тревоге)"],
-    ["emergency", "чрезвычайная ситуация"],
-    ["announcement", "объявление"],
-    ["Please go to your muster station.", "Пожалуйста, пройдите к своему пункту сбора."],
-    ["Please follow the crew.", "Пожалуйста, следуйте за экипажем."],
+  { t: ["Wo ist …?", "Где …?"], items: [
+    ["Where is my cabin?", "Wo ist meine Kabine?", "Где моя каюта?"],
+    ["Where is the pool?", "Wo ist der Pool?", "Где бассейн?"],
+    ["Where are the stairs?", "Wo ist die Treppe?", "Где лестница?"],
+    ["Which deck?", "Welches Deck?", "Какая палуба?"],
+    ["on deck five", "auf Deck fünf", "на пятой палубе"],
   ]},
-  { t: "Выход на берег", items: [
-    ["port", "порт"],
-    ["shore excursion", "береговая экскурсия"],
-    ["sea day", "день в море"],
-    ["tender boat", "тендер (лодка до берега)"],
-    ["We are going ashore.", "Мы сходим на берег."],
-    ["Do I need my passport?", "Мне нужен паспорт?"],
-    ["Don't forget your cruise card.", "Не забудьте круизную карту."],
+  { t: ["Sicherheit", "Безопасность"], items: [
+    ["safety drill", "Seenotrettungsübung", "учебная тревога", "Am ersten Tag Pflicht für alle! Heißt auch „muster drill“.", "В первый день обязательна для всех! Ещё называют «muster drill»."],
+    ["life jacket", "Rettungsweste", "спасательный жилет"],
+    ["muster station", "Sammelstelle", "пункт сбора"],
+    ["announcement", "Durchsage", "объявление"],
+    ["emergency", "Notfall", "чрезвычайная ситуация"],
   ]},
-  { t: "Объявление", dialog: "captain" },
+  { t: ["Landgang-Wörter", "Выход на берег"], items: [
+    ["port", "Hafen", "порт"],
+    ["passport", "Reisepass", "паспорт"],
+    ["shore excursion", "Landausflug", "береговая экскурсия"],
+    ["sea day", "Seetag", "день в море"],
+    ["tender boat", "Tenderboot (kleines Boot zum Ufer)", "тендер (лодка до берега)"],
+  ]},
+  { t: ["An Land gehen", "Сходим на берег"], items: [
+    ["ashore", "an Land", "на берег"],
+    ["We are going ashore.", "Wir gehen an Land.", "Мы сходим на берег."],
+    ["Do I need my passport?", "Brauche ich meinen Reisepass?", "Мне нужен паспорт?"],
+    ["Take your cruise card.", "Nehmen Sie Ihre Bordkarte mit.", "Возьмите круизную карту."],
+    ["Where is the tender boat?", "Wo ist das Tenderboot?", "Где тендер?"],
+  ]},
+  { t: ["Durchsage", "Объявление"], dialog: "captain" },
 ]},
 
-{ title: "Ресторан: заказ", emoji: "🍽️", color: "#ef4444", lessons: [
-  { t: "Столик, пожалуйста", items: [
-    ["A table for two, please.", "Столик на двоих, пожалуйста."],
-    ["Is this table free?", "Этот столик свободен?"],
-    ["Do you have a reservation?", "У вас забронировано?"],
-    ["No, we don't.", "Нет, не бронировали."],
-    ["waiter", "официант"],
-    ["waitress", "официантка"],
-    ["menu", "меню"],
-    ["Can I see the menu, please?", "Можно посмотреть меню?"],
+{ title: ["Restaurant: Bestellen", "Ресторан: заказ"], emoji: "🍽️", color: "#ef4444", lessons: [
+  { t: ["Essen-Wörter", "Слова о еде"], items: [
+    ["table", "Tisch", "стол / столик"],
+    ["menu", "Speisekarte", "меню"],
+    ["waiter", "Kellner", "официант"],
+    ["breakfast", "Frühstück", "завтрак"],
+    ["lunch", "Mittagessen", "обед"],
+    ["dinner", "Abendessen", "ужин"],
   ]},
-  { t: "Напитки", items: [
-    ["water", "вода"],
-    ["still water", "вода без газа"],
-    ["sparkling water", "газированная вода"],
-    ["a glass of white wine", "бокал белого вина"],
-    ["red wine", "красное вино"],
-    ["a beer", "одно пиво"],
-    ["coffee with milk", "кофе с молоком"],
-    ["orange juice", "апельсиновый сок"],
+  { t: ["Getränke", "Напитки"], items: [
+    ["water", "Wasser", "вода"],
+    ["wine", "Wein", "вино"],
+    ["beer", "Bier", "пиво"],
+    ["coffee", "Kaffee", "кофе"],
+    ["tea", "Tee", "чай"],
+    ["juice", "Saft", "сок"],
   ]},
-  { t: "Заказ", items: [
-    ["Are you ready to order?", "Вы готовы сделать заказ?"],
-    ["I'd like the fish, please.", "Я бы хотел(а) рыбу, пожалуйста.", "«I'd like …» = «Я бы хотел(а) …» — так можно заказать что угодно!"],
-    ["We would like to order.", "Мы хотели бы сделать заказ."],
-    ["What do you recommend?", "Что вы посоветуете?"],
-    ["starter", "закуска"],
-    ["main course", "основное блюдо"],
-    ["dessert", "десерт"],
-    ["The same for me, please.", "Мне то же самое, пожалуйста."],
+  { t: ["Kurz bestellen", "Короткий заказ"], items: [
+    ["A table for two, please.", "Einen Tisch für zwei, bitte.", "Столик на двоих, пожалуйста."],
+    ["The menu, please.", "Die Speisekarte, bitte.", "Меню, пожалуйста."],
+    ["A coffee, please.", "Einen Kaffee, bitte.", "Кофе, пожалуйста."],
+    ["Still water, please.", "Stilles Wasser, bitte.", "Воду без газа, пожалуйста."],
+    ["Sparkling water, please.", "Sprudelwasser, bitte.", "Газированную воду, пожалуйста."],
   ]},
-  { t: "Шведский стол и бар", items: [
-    ["breakfast", "завтрак"],
-    ["lunch", "обед"],
-    ["dinner", "ужин"],
-    ["Is this included?", "Это включено?", "В круизе некоторые напитки оплачиваются отдельно — лучше спросить!"],
-    ["Another one, please.", "Ещё один, пожалуйста."],
-    ["Can I have some more, please?", "Можно мне ещё немного?"],
-    ["Cheers!", "За здоровье!"],
+  { t: ["Ich hätte gern …", "Я бы хотела …"], items: [
+    ["I'd like the fish.", "Ich hätte gern den Fisch.", "Я бы хотел(а) рыбу.", "„I'd like …“ = „Ich hätte gern …“ – damit kann man alles bestellen!", "«I'd like …» = «Я бы хотел(а) …» — так можно заказать что угодно!"],
+    ["I'd like a beer, please.", "Ich hätte gern ein Bier, bitte.", "Я бы хотел(а) пиво, пожалуйста."],
+    ["What do you recommend?", "Was empfehlen Sie?", "Что вы посоветуете?"],
+    ["The same, please.", "Das Gleiche, bitte.", "То же самое, пожалуйста."],
+    ["Is this included?", "Ist das inklusive?", "Это включено?", "Auf Kreuzfahrten sind manche Getränke extra – lieber nachfragen!", "В круизе некоторые напитки платные — лучше спросить!"],
   ]},
-  { t: "Диалог", dialog: "order" },
+  { t: ["Gespräch", "Диалог"], dialog: "order" },
 ]},
 
-{ title: "Ресторан: еда и счёт", emoji: "🍴", color: "#ec4899", lessons: [
-  { t: "Приборы и стол", items: [
-    ["cutlery", "столовые приборы"],
-    ["knife", "нож"],
-    ["fork", "вилка"],
-    ["spoon", "ложка"],
-    ["chopsticks", "палочки для еды", "В Азии часто дают только палочки — попросить «fork» совершенно нормально."],
-    ["napkin", "салфетка"],
-    ["plate", "тарелка"],
-    ["glass", "стакан / бокал"],
+{ title: ["Restaurant: Essen & Rechnung", "Ресторан: еда и счёт"], emoji: "🍴", color: "#ec4899", lessons: [
+  { t: ["Besteck", "Столовые приборы"], items: [
+    ["cutlery", "Besteck", "столовые приборы"],
+    ["knife", "Messer", "нож"],
+    ["fork", "Gabel", "вилка"],
+    ["spoon", "Löffel", "ложка"],
+    ["napkin", "Serviette", "салфетка"],
   ]},
-  { t: "Мне нужно …", items: [
-    ["Could I have a fork, please?", "Можно мне вилку, пожалуйста?"],
-    ["Could we have some napkins, please?", "Можно нам салфетки, пожалуйста?"],
-    ["Can I have a new knife, please?", "Можно мне новый нож?"],
-    ["I dropped my spoon.", "Я уронил(а) ложку."],
-    ["salt and pepper", "соль и перец"],
-    ["Excuse me, can you help me?", "Извините, вы можете мне помочь?"],
+  { t: ["Auf dem Tisch", "На столе"], items: [
+    ["chopsticks", "Stäbchen", "палочки для еды", "In Asien gibt es oft nur Stäbchen – nach „fork“ fragen ist ganz normal.", "В Азии часто дают только палочки — попросить «fork» совершенно нормально."],
+    ["plate", "Teller", "тарелка"],
+    ["glass", "Glas", "стакан / бокал"],
+    ["salt", "Salz", "соль"],
+    ["pepper", "Pfeffer", "перец"],
   ]},
-  { t: "Какое мясо?", items: [
-    ["What meat is this?", "Что это за мясо?"],
-    ["Is this chicken or pork?", "Это курица или свинина?"],
-    ["chicken", "курица"],
-    ["pork", "свинина"],
-    ["beef", "говядина"],
-    ["fish", "рыба"],
-    ["seafood", "морепродукты"],
-    ["prawns", "креветки"],
+  { t: ["Ich brauche …", "Мне нужно …"], items: [
+    ["A fork, please.", "Eine Gabel, bitte.", "Вилку, пожалуйста."],
+    ["Can I have a spoon?", "Kann ich einen Löffel haben?", "Можно мне ложку?"],
+    ["I need a knife.", "Ich brauche ein Messer.", "Мне нужен нож."],
+    ["More napkins, please.", "Mehr Servietten, bitte.", "Ещё салфеток, пожалуйста."],
+    ["Salt and pepper, please.", "Salz und Pfeffer, bitte.", "Соль и перец, пожалуйста."],
   ]},
-  { t: "Вкус и гарниры", items: [
-    ["rice", "рис"],
-    ["noodles", "лапша"],
-    ["vegetables", "овощи"],
-    ["What is in it?", "Из чего это блюдо?"],
-    ["Is it spicy?", "Это острое?"],
-    ["Not too spicy, please.", "Не слишком остро, пожалуйста.", "В Сингапуре «spicy» часто значит ОЧЕНЬ остро 🌶️"],
-    ["sweet", "сладкий"],
-    ["It's delicious!", "Очень вкусно!"],
+  { t: ["Fleisch & Fisch", "Мясо и рыба"], items: [
+    ["meat", "Fleisch", "мясо"],
+    ["chicken", "Hähnchen", "курица"],
+    ["pork", "Schweinefleisch", "свинина"],
+    ["beef", "Rindfleisch", "говядина"],
+    ["fish", "Fisch", "рыба"],
+    ["seafood", "Meeresfrüchte", "морепродукты"],
   ]},
-  { t: "Счёт", items: [
-    ["The bill, please.", "Счёт, пожалуйста.", "Американцы говорят «the check»."],
-    ["Can we have the bill, please?", "Можно нам счёт, пожалуйста?"],
-    ["Can we pay separately?", "Можно заплатить отдельно?"],
-    ["Together, please.", "Вместе, пожалуйста."],
-    ["Is service included?", "Обслуживание включено?", "В Сингапуре в счёт часто уже включено 10 % за обслуживание. Чаевые там не обязательны."],
-    ["tip", "чаевые"],
-    ["Keep the change.", "Сдачи не надо."],
-    ["Everything was great, thank you!", "Всё было замечательно, спасибо!"],
+  { t: ["Was ist das?", "Что это?"], items: [
+    ["What meat is this?", "Was für Fleisch ist das?", "Что это за мясо?"],
+    ["Is this chicken or pork?", "Ist das Hähnchen oder Schwein?", "Это курица или свинина?"],
+    ["Is it spicy?", "Ist es scharf?", "Это острое?"],
+    ["Not spicy, please.", "Nicht scharf, bitte.", "Не остро, пожалуйста.", "In Singapur ist „spicy“ oft SEHR scharf 🌶️", "В Сингапуре «spicy» часто значит ОЧЕНЬ остро 🌶️"],
+    ["It's delicious!", "Es ist köstlich!", "Очень вкусно!"],
   ]},
-  { t: "Диалог", dialog: "food" },
+  { t: ["Beilagen", "Гарниры"], items: [
+    ["rice", "Reis", "рис"],
+    ["noodles", "Nudeln", "лапша"],
+    ["vegetables", "Gemüse", "овощи"],
+    ["bread", "Brot", "хлеб"],
+    ["soup", "Suppe", "суп"],
+  ]},
+  { t: ["Die Rechnung", "Счёт"], items: [
+    ["bill", "Rechnung", "счёт", "Amerikaner sagen „check“.", "Американцы говорят «check»."],
+    ["tip", "Trinkgeld", "чаевые"],
+    ["The bill, please.", "Die Rechnung, bitte.", "Счёт, пожалуйста."],
+    ["Together, please.", "Zusammen, bitte.", "Вместе, пожалуйста."],
+    ["Separately, please.", "Getrennt, bitte.", "Отдельно, пожалуйста."],
+    ["Is service included?", "Ist der Service inklusive?", "Обслуживание включено?", "In Singapur stehen oft schon 10 % Service auf der Rechnung. Trinkgeld ist kein Muss.", "В Сингапуре в счёт часто уже включено 10 % за обслуживание. Чаевые не обязательны."],
+  ]},
+  { t: ["Gespräch", "Диалог"], dialog: "food" },
 ]},
 
-{ title: "Как пройти?", emoji: "🧭", color: "#22c55e", lessons: [
-  { t: "Где …?", items: [
-    ["Where is the toilet, please?", "Где здесь туалет?"],
-    ["Where is the station?", "Где станция?"],
-    ["Where is the nearest MRT station?", "Где ближайшая станция MRT?", "MRT — это метро в Сингапуре."],
-    ["How do I get to the port?", "Как добраться до порта?"],
-    ["Is it far?", "Это далеко?"],
-    ["Is it near here?", "Это где-то рядом?"],
-    ["I'm looking for this place.", "Я ищу это место.", "Совет: просто покажите фото или адрес на телефоне."],
+{ title: ["Nach dem Weg fragen", "Как пройти?"], emoji: "🧭", color: "#22c55e", lessons: [
+  { t: ["Richtungen", "Направления"], items: [
+    ["left", "links", "налево / слева"],
+    ["right", "rechts", "направо / справа"],
+    ["straight on", "geradeaus", "прямо"],
+    ["back", "zurück", "назад"],
+    ["here", "hier", "здесь"],
+    ["there", "dort", "там"],
   ]},
-  { t: "Налево, направо, прямо", items: [
-    ["left", "налево / слева"],
-    ["right", "направо / справа"],
-    ["straight ahead", "прямо"],
-    ["Turn left.", "Поверните налево."],
-    ["Turn right.", "Поверните направо."],
-    ["Go straight ahead.", "Идите прямо."],
-    ["Go back.", "Вернитесь назад."],
-    ["at the traffic lights", "на светофоре"],
+  { t: ["Orte", "Места"], items: [
+    ["toilet", "Toilette", "туалет"],
+    ["MRT station", "U-Bahn-Station (MRT)", "станция метро (MRT)", "MRT = die U-Bahn in Singapur.", "MRT — это метро в Сингапуре."],
+    ["bus stop", "Bushaltestelle", "автобусная остановка"],
+    ["map", "Karte / Stadtplan", "карта"],
+    ["taxi", "Taxi", "такси"],
   ]},
-  { t: "Где именно?", items: [
-    ["on the corner", "на углу"],
-    ["next to", "рядом с"],
-    ["opposite", "напротив"],
-    ["behind", "за / позади"],
-    ["in front of", "перед"],
-    ["It's next to the bank.", "Это рядом с банком."],
-    ["It's on the left.", "Это слева."],
-    ["It's about ten minutes on foot.", "Примерно десять минут пешком."],
+  { t: ["Fragen", "Вопросы"], items: [
+    ["Where is the toilet?", "Wo ist die Toilette?", "Где туалет?"],
+    ["How do I get to the port?", "Wie komme ich zum Hafen?", "Как добраться до порта?"],
+    ["Is it far?", "Ist es weit?", "Это далеко?"],
+    ["Is it near?", "Ist es in der Nähe?", "Это близко?"],
+    ["Can you show me?", "Können Sie es mir zeigen?", "Можете показать?", "Tipp: Dabei die Karte oder das Handy hinhalten.", "Совет: покажите при этом карту или телефон."],
   ]},
-  { t: "Карта, автобус и такси", items: [
-    ["map", "карта"],
-    ["Can you show me on the map?", "Можете показать на карте?"],
-    ["Can I walk there?", "Туда можно дойти пешком?"],
-    ["bus stop", "автобусная остановка"],
-    ["Which bus goes to the port?", "Какой автобус идёт до порта?"],
-    ["Take me to the cruise terminal, please.", "Отвезите меня, пожалуйста, к круизному терминалу."],
-    ["I'm lost.", "Я заблудился (заблудилась)."],
+  { t: ["Antworten verstehen", "Понять ответ"], items: [
+    ["Turn left.", "Biegen Sie links ab.", "Поверните налево."],
+    ["Turn right.", "Biegen Sie rechts ab.", "Поверните направо."],
+    ["Go straight on.", "Gehen Sie geradeaus.", "Идите прямо."],
+    ["It's on the left.", "Es ist auf der linken Seite.", "Это слева."],
+    ["Five minutes on foot.", "Fünf Minuten zu Fuß.", "Пять минут пешком."],
   ]},
-  { t: "Диалог", dialog: "directions" },
+  { t: ["Wo genau?", "Где именно?"], items: [
+    ["next to", "neben", "рядом с"],
+    ["opposite", "gegenüber", "напротив"],
+    ["on the corner", "an der Ecke", "на углу"],
+    ["at the traffic lights", "an der Ampel", "на светофоре"],
+    ["I'm lost.", "Ich habe mich verlaufen.", "Я заблудилась."],
+  ]},
+  { t: ["Gespräch", "Диалог"], dialog: "directions" },
 ]},
 
-{ title: "Поездки и экскурсии", emoji: "🌴", color: "#84cc16", lessons: [
-  { t: "Такси и билеты", items: [
-    ["taxi", "такси"],
-    ["One ticket, please.", "Один билет, пожалуйста."],
-    ["Two tickets, please.", "Два билета, пожалуйста."],
-    ["How much is a ticket?", "Сколько стоит билет?"],
-    ["Can you call a taxi for me?", "Не могли бы вы вызвать мне такси?"],
-    ["How much is it to the city centre?", "Сколько стоит доехать до центра?"],
-    ["Please stop here.", "Остановите здесь, пожалуйста."],
+{ title: ["Unterwegs & Ausflüge", "Поездки и экскурсии"], emoji: "🌴", color: "#84cc16", lessons: [
+  { t: ["Ausflug-Wörter", "Слова для экскурсий"], items: [
+    ["ticket", "Ticket / Fahrkarte", "билет"],
+    ["tour", "Tour / Führung", "экскурсия"],
+    ["museum", "Museum", "музей"],
+    ["temple", "Tempel", "храм"],
+    ["market", "Markt", "рынок"],
+    ["beach", "Strand", "пляж"],
   ]},
-  { t: "Достопримечательности", items: [
-    ["museum", "музей"],
-    ["garden", "сад"],
-    ["temple", "храм"],
-    ["market", "рынок"],
-    ["entrance", "вход"],
-    ["exit", "выход"],
-    ["Where does the tour start?", "Где начинается экскурсия?"],
-    ["Is there a tour in Russian?", "Есть экскурсия на русском?"],
+  { t: ["Noch mehr Wörter", "Ещё слова"], items: [
+    ["entrance", "Eingang", "вход"],
+    ["exit", "Ausgang", "выход"],
+    ["photo", "Foto", "фото"],
+    ["sunscreen", "Sonnencreme", "солнцезащитный крем"],
+    ["umbrella", "Regenschirm", "зонт"],
   ]},
-  { t: "Фото и погода", items: [
-    ["Can I take a photo?", "Можно сфотографировать?"],
-    ["Could you take a photo of us, please?", "Не могли бы вы нас сфотографировать?"],
-    ["It's very hot today.", "Сегодня очень жарко."],
-    ["It's raining.", "Идёт дождь."],
-    ["umbrella", "зонт"],
-    ["sunscreen", "солнцезащитный крем"],
-    ["I need some water.", "Мне нужно немного воды."],
+  { t: ["Tickets & Fotos", "Билеты и фото"], items: [
+    ["One ticket, please.", "Ein Ticket, bitte.", "Один билет, пожалуйста."],
+    ["Two tickets, please.", "Zwei Tickets, bitte.", "Два билета, пожалуйста."],
+    ["Where does the tour start?", "Wo beginnt die Tour?", "Где начинается экскурсия?"],
+    ["Can I take a photo?", "Darf ich ein Foto machen?", "Можно сфотографировать?"],
+    ["Please stop here.", "Bitte halten Sie hier.", "Остановите здесь, пожалуйста.", "Praktisch im Taxi!", "Удобно в такси!"],
   ]},
-  { t: "Еда в Сингапуре", items: [
-    ["hawker centre", "хокер-центр (зал с уличной едой)", "Дёшево, вкусно и очень по-сингапурски! Заказывают и платят прямо у прилавка."],
-    ["Is this seat taken?", "Это место занято?"],
-    ["To take away, please.", "С собой, пожалуйста."],
-    ["To eat here, please.", "Здесь, пожалуйста. (поем на месте)"],
-    ["queue", "очередь", "Длинная очередь у прилавка обычно значит: здесь особенно вкусно!"],
-    ["Where is the end of the queue?", "Где конец очереди?"],
-    ["air-conditioned", "с кондиционером"],
+  { t: ["Wetter", "Погода"], items: [
+    ["hot", "heiß", "жарко"],
+    ["sun", "Sonne", "солнце"],
+    ["rain", "Regen", "дождь"],
+    ["It's very hot!", "Es ist sehr heiß!", "Очень жарко!"],
+    ["It's raining.", "Es regnet.", "Идёт дождь."],
   ]},
-  { t: "Диалог", dialog: "tour" },
+  { t: ["Essen in Singapur", "Еда в Сингапуре"], items: [
+    ["hawker centre", "Hawker Centre (Halle mit Essensständen)", "хокер-центр (зал с уличной едой)", "Günstig, lecker und typisch Singapur! Man bestellt und bezahlt direkt am Stand.", "Дёшево, вкусно и очень по-сингапурски! Заказывают и платят прямо у прилавка."],
+    ["queue", "Warteschlange", "очередь", "Lange Schlange = meistens besonders lecker!", "Длинная очередь — значит, особенно вкусно!"],
+    ["Is this seat free?", "Ist dieser Platz frei?", "Это место свободно?"],
+    ["To take away, please.", "Zum Mitnehmen, bitte.", "С собой, пожалуйста."],
+    ["To eat here.", "Zum Hieressen.", "Здесь. (поем на месте)"],
+  ]},
+  { t: ["Gespräch", "Диалог"], dialog: "tour" },
 ]},
 
-{ title: "Покупки и аптека", emoji: "🛍️", color: "#f97316", lessons: [
-  { t: "В магазине", items: [
-    ["shop", "магазин"],
-    ["Can I help you?", "Вам помочь?"],
-    ["I'm just looking, thank you.", "Я просто смотрю, спасибо."],
-    ["souvenir", "сувенир"],
-    ["open", "открыто"],
-    ["closed", "закрыто"],
-    ["I'll take it.", "Я это возьму."],
-    ["Do you have a bag?", "У вас есть пакет?"],
+{ title: ["Shopping & Apotheke", "Покупки и аптека"], emoji: "🛍️", color: "#f97316", lessons: [
+  { t: ["Im Laden", "В магазине"], items: [
+    ["shop", "Laden / Geschäft", "магазин"],
+    ["open", "geöffnet", "открыто"],
+    ["closed", "geschlossen", "закрыто"],
+    ["bag", "Tüte / Tasche", "пакет / сумка"],
+    ["souvenir", "Souvenir / Andenken", "сувенир"],
   ]},
-  { t: "Одежда и размер", items: [
-    ["size", "размер"],
-    ["small", "маленький"],
-    ["medium", "средний"],
-    ["large", "большой"],
-    ["colour", "цвет"],
-    ["Can I try it on?", "Можно примерить?"],
-    ["Do you have this in a bigger size?", "Есть на размер больше?"],
-    ["Do you have this in a smaller size?", "Есть на размер меньше?"],
+  { t: ["Größen", "Размеры"], items: [
+    ["size", "Größe", "размер"],
+    ["small", "klein", "маленький"],
+    ["medium", "mittel", "средний"],
+    ["large", "groß", "большой"],
+    ["colour", "Farbe", "цвет"],
   ]},
-  { t: "Аптека", items: [
-    ["pharmacy", "аптека"],
-    ["I have a headache.", "У меня болит голова."],
-    ["I feel seasick.", "Меня укачало."],
-    ["I have a sunburn.", "Я обгорел(а) на солнце."],
-    ["plaster", "пластырь", "Американцы говорят «band-aid»."],
-    ["mosquito spray", "спрей от комаров"],
-    ["How often should I take it?", "Как часто это принимать?"],
+  { t: ["Einkaufen", "Покупаем"], items: [
+    ["I'm just looking.", "Ich schaue nur.", "Я просто смотрю."],
+    ["Can I try it on?", "Kann ich es anprobieren?", "Можно примерить?"],
+    ["Do you have a bigger size?", "Haben Sie eine größere Größe?", "Есть размер побольше?"],
+    ["I'll take it.", "Ich nehme es.", "Я возьму это."],
+    ["Do you have a bag?", "Haben Sie eine Tüte?", "У вас есть пакет?"],
   ]},
-  { t: "Вот это, пожалуйста", items: [
-    ["this one", "вот этот"],
-    ["that one", "вон тот"],
-    ["I'd like this one.", "Я хочу вот этот."],
-    ["Do you have something cheaper?", "У вас есть что-нибудь подешевле?"],
-    ["Can you give me a discount?", "Можете сделать скидку?", "На рынках торговаться обычно можно, в обычных магазинах — скорее нет."],
-    ["It's a present.", "Это подарок."],
-    ["Can you wrap it, please?", "Можете это упаковать?"],
+  { t: ["Apotheke: Wörter", "Аптека: слова"], items: [
+    ["pharmacy", "Apotheke", "аптека"],
+    ["headache", "Kopfschmerzen", "головная боль"],
+    ["seasick", "seekrank", "морская болезнь (укачало)"],
+    ["sunburn", "Sonnenbrand", "солнечный ожог"],
+    ["plaster", "Pflaster", "пластырь", "Amerikaner sagen „band-aid“.", "Американцы говорят «band-aid»."],
+    ["mosquito spray", "Mückenspray", "спрей от комаров"],
   ]},
-  { t: "Диалог", dialog: "pharmacy" },
+  { t: ["Apotheke: Sätze", "Аптека: фразы"], items: [
+    ["I have a headache.", "Ich habe Kopfschmerzen.", "У меня болит голова."],
+    ["I feel seasick.", "Mir ist seekrank / übel.", "Меня укачало."],
+    ["I need a plaster.", "Ich brauche ein Pflaster.", "Мне нужен пластырь."],
+    ["How often?", "Wie oft?", "Как часто?"],
+    ["Twice a day.", "Zweimal am Tag.", "Два раза в день."],
+  ]},
+  { t: ["Gespräch", "Диалог"], dialog: "pharmacy" },
 ]},
 
-{ title: "Общение и экстренные случаи", emoji: "💬", color: "#6366f1", lessons: [
-  { t: "Знакомство", items: [
-    ["What's your name?", "Как вас зовут?"],
-    ["My name is Anna.", "Меня зовут Анна.", "Потом просто подставьте своё имя 😊"],
-    ["Nice to meet you.", "Приятно познакомиться."],
-    ["Where are you from?", "Откуда вы?"],
-    ["I'm from Germany.", "Я из Германии.", "Здесь можно подставить свою страну."],
-    ["Is this your first cruise?", "Это ваш первый круиз?"],
-    ["Yes, it's my first cruise.", "Да, это мой первый круиз."],
+{ title: ["Smalltalk", "Знакомство"], emoji: "💬", color: "#6366f1", lessons: [
+  { t: ["Wörter", "Слова"], items: [
+    ["name", "Name", "имя"],
+    ["Germany", "Deutschland", "Германия"],
+    ["holiday", "Urlaub", "отпуск"],
+    ["cruise", "Kreuzfahrt", "круиз"],
+    ["first", "erste(r)", "первый"],
   ]},
-  { t: "Болтаем", items: [
-    ["Do you like the ship?", "Вам нравится корабль?"],
-    ["It's beautiful!", "Очень красиво!"],
-    ["Where are you going today?", "Куда вы сегодня собираетесь?"],
-    ["Have a nice day!", "Хорошего дня!"],
-    ["You too!", "И вам тоже!"],
-    ["See you at dinner!", "Увидимся за ужином!"],
-    ["It was nice talking to you.", "Было приятно с вами поговорить."],
+  { t: ["Kennenlernen", "Знакомимся"], items: [
+    ["What's your name?", "Wie heißen Sie?", "Как вас зовут?"],
+    ["My name is Anna.", "Ich heiße Anna.", "Меня зовут Анна.", "Später einfach den eigenen Namen einsetzen 😊", "Потом просто подставьте своё имя 😊"],
+    ["Nice to meet you.", "Schön, Sie kennenzulernen.", "Приятно познакомиться."],
+    ["Where are you from?", "Woher kommen Sie?", "Откуда вы?"],
+    ["I'm from Germany.", "Ich komme aus Deutschland.", "Я из Германии."],
   ]},
-  { t: "Помогите!", items: [
-    ["Help!", "Помогите!"],
-    ["Can you help me, please?", "Помогите мне, пожалуйста."],
-    ["I need a doctor.", "Мне нужен врач."],
-    ["Where is the hospital?", "Где больница?"],
-    ["police", "полиция"],
-    ["I lost my bag.", "Я потерял(а) сумку."],
-    ["My bag was stolen.", "У меня украли сумку."],
+  { t: ["Plaudern", "Болтаем"], items: [
+    ["Is this your first cruise?", "Ist das Ihre erste Kreuzfahrt?", "Это ваш первый круиз?"],
+    ["Yes, it is.", "Ja.", "Да."],
+    ["It's beautiful!", "Es ist wunderschön!", "Очень красиво!"],
+    ["Have a nice day!", "Einen schönen Tag!", "Хорошего дня!"],
+    ["You too!", "Ihnen auch!", "И вам тоже!"],
   ]},
-  { t: "ЧП в поездке", items: [
-    ["It's an emergency.", "Это срочно!"],
-    ["I missed my ship.", "Я опоздал(а) на свой корабль."],
-    ["I need to get to the port quickly.", "Мне нужно срочно в порт."],
-    ["Please call this number.", "Позвоните, пожалуйста, по этому номеру."],
-    ["My phone doesn't work.", "Мой телефон не работает."],
-    ["I need to contact my embassy.", "Мне нужно связаться со своим посольством."],
-  ]},
-  { t: "Диалог", dialog: "smalltalk" },
+  { t: ["Gespräch", "Диалог"], dialog: "smalltalk" },
 ]},
 
-{ title: "Наши порты и Сингапур", emoji: "🗺️", color: "#0891b2", lessons: [
-  { t: "Малайзия", items: [
-    ["ringgit", "ринггит (деньги Малайзии)", "На ценниках пишут «RM», например RM 20."],
-    ["beach", "пляж"],
-    ["Can we walk to the beach?", "До пляжа можно дойти пешком?"],
-    ["cable car", "канатная дорога", "На Лангкави есть известная канатная дорога на гору."],
-    ["Where can I see the street art?", "Где можно посмотреть уличные рисунки?", "В Пенанге (Джорджтаун) много известных рисунков на стенах."],
-    ["How far is it to Kuala Lumpur?", "Далеко ли до Куала-Лумпура?", "От Порт-Кланга до Куала-Лумпура примерно час езды."],
-    ["the city centre", "центр города"],
+{ title: ["Hilfe & Notfall", "Помощь и ЧП"], emoji: "🆘", color: "#dc2626", lessons: [
+  { t: ["Wörter", "Слова"], items: [
+    ["doctor", "Arzt / Ärztin", "врач"],
+    ["hospital", "Krankenhaus", "больница"],
+    ["police", "Polizei", "полиция"],
+    ["phone", "Handy / Telefon", "телефон"],
+    ["embassy", "Botschaft", "посольство"],
   ]},
-  { t: "Шаттл и экскурсия", items: [
-    ["shuttle bus", "шаттл (автобус)"],
-    ["pier", "пирс / причал"],
-    ["Where does the shuttle bus leave from?", "Откуда отправляется шаттл?"],
-    ["What time is the last shuttle back?", "Во сколько последний шаттл обратно?"],
-    ["How long is the drive?", "Сколько ехать?", "От Фуми до Хошимина и от Лаем-Чабанга до Бангкока — примерно по 2 часа езды."],
-    ["Is it far from the port?", "Это далеко от порта?"],
-    ["We must be back on the ship by six.", "Нам нужно вернуться на корабль к шести."],
+  { t: ["Hilfe holen", "Позвать на помощь"], items: [
+    ["Help!", "Hilfe!", "Помогите!"],
+    ["I need a doctor.", "Ich brauche einen Arzt.", "Мне нужен врач."],
+    ["Call the police!", "Rufen Sie die Polizei!", "Вызовите полицию!"],
+    ["I lost my bag.", "Ich habe meine Tasche verloren.", "Я потеряла сумку."],
+    ["My phone doesn't work.", "Mein Handy funktioniert nicht.", "Мой телефон не работает."],
   ]},
-  { t: "Вьетнам и Таиланд", items: [
-    ["dong", "донг (деньги Вьетнама)"],
-    ["baht", "бат (деньги Таиланда)"],
-    ["Do you take US dollars?", "Вы принимаете доллары США?", "В туристических магазинах часто можно — просто спросите заранее."],
-    ["boat trip", "прогулка на лодке"],
-    ["Do I need to cover my shoulders?", "Нужно закрыть плечи?", "В храмах Таиланда (например, в Королевском дворце в Бангкоке) плечи и колени должны быть закрыты. Возьмите лёгкий платок!"],
-    ["Please take off your shoes.", "Пожалуйста, снимите обувь."],
-    ["Can I go in like this?", "Можно мне войти в таком виде?"],
+  { t: ["Schiff verpasst?", "Опоздали на корабль?"], items: [
+    ["It's an emergency.", "Es ist ein Notfall.", "Это срочно."],
+    ["I missed my ship.", "Ich habe mein Schiff verpasst.", "Я опоздала на корабль."],
+    ["I need to go to the port.", "Ich muss zum Hafen.", "Мне нужно в порт."],
+    ["Please call this number.", "Bitte rufen Sie diese Nummer an.", "Позвоните, пожалуйста, по этому номеру."],
+    ["Where is the embassy?", "Wo ist die Botschaft?", "Где посольство?"],
   ]},
-  { t: "Отель в Сингапуре", items: [
-    ["I have a reservation.", "У меня бронь."],
-    ["room key", "ключ от номера"],
-    ["floor", "этаж"],
-    ["luggage", "багаж"],
-    ["Is breakfast included?", "Завтрак включён?"],
-    ["What time is check-out?", "Во сколько выезд?"],
-    ["Can we leave our luggage here?", "Можно оставить у вас багаж?"],
-    ["The air conditioning doesn't work.", "Кондиционер не работает."],
+]},
+
+{ title: ["Unsere Häfen", "Наши порты"], emoji: "🗺️", color: "#0891b2", lessons: [
+  { t: ["Geld der Länder", "Деньги разных стран"], items: [
+    ["Singapore dollar", "Singapur-Dollar", "сингапурский доллар"],
+    ["ringgit", "Ringgit (Malaysia)", "ринггит (Малайзия)", "Auf Preisschildern steht „RM“, z. B. RM 20.", "На ценниках пишут «RM», например RM 20."],
+    ["dong", "Dong (Vietnam)", "донг (Вьетнам)"],
+    ["baht", "Baht (Thailand)", "бат (Таиланд)"],
+    ["Do you take US dollars?", "Nehmen Sie US-Dollar?", "Вы принимаете доллары США?", "Geht in Touristen-Läden oft – einfach fragen.", "В туристических магазинах часто можно — просто спросите."],
   ]},
-  { t: "Диалог", dialog: "hotel" },
+  { t: ["Shuttlebus", "Шаттл"], items: [
+    ["shuttle bus", "Shuttlebus", "шаттл (автобус)"],
+    ["pier", "Pier / Anleger", "пирс / причал"],
+    ["Where is the shuttle bus?", "Wo ist der Shuttlebus?", "Где шаттл?"],
+    ["When is the last shuttle?", "Wann fährt der letzte Shuttle?", "Когда последний шаттл?"],
+    ["How long is the drive?", "Wie lange dauert die Fahrt?", "Сколько ехать?", "Nach Ho-Chi-Minh-Stadt und nach Bangkok fährt man jeweils ca. 2 Stunden.", "До Хошимина и до Бангкока — примерно по 2 часа езды."],
+  ]},
+  { t: ["Im Tempel", "В храме"], items: [
+    ["shoes", "Schuhe", "обувь"],
+    ["shoulders", "Schultern", "плечи"],
+    ["Please take off your shoes.", "Bitte ziehen Sie die Schuhe aus.", "Пожалуйста, снимите обувь."],
+    ["Cover your shoulders.", "Bedecken Sie Ihre Schultern.", "Закройте плечи.", "In Thailands Tempeln Schultern und Knie bedecken – ein dünnes Tuch einpacken!", "В храмах Таиланда плечи и колени должны быть закрыты — возьмите лёгкий платок!"],
+    ["Can I go in?", "Darf ich hinein?", "Можно войти?"],
+  ]},
+  { t: ["Malaysia", "Малайзия"], items: [
+    ["cable car", "Seilbahn", "канатная дорога", "Auf Langkawi gibt es eine bekannte Seilbahn auf den Berg.", "На Лангкави есть известная канатная дорога на гору."],
+    ["street art", "Straßenkunst / Wandbilder", "уличные рисунки", "In Penang (George Town) gibt es viele bekannte Wandbilder.", "В Пенанге (Джорджтаун) много известных рисунков на стенах."],
+    ["city centre", "Innenstadt", "центр города"],
+    ["Can we walk there?", "Können wir dorthin laufen?", "Туда можно дойти пешком?"],
+    ["How far is Kuala Lumpur?", "Wie weit ist Kuala Lumpur?", "Далеко ли Куала-Лумпур?", "Von Port Klang ca. 1 Stunde Fahrt.", "От Порт-Кланга примерно час езды."],
+  ]},
+  { t: ["Durchsage", "Объявление"], dialog: "shuttle" },
+]},
+
+{ title: ["Hotel in Singapur", "Отель в Сингапуре"], emoji: "🏨", color: "#a855f7", lessons: [
+  { t: ["Hotel-Wörter", "Слова в отеле"], items: [
+    ["hotel", "Hotel", "отель"],
+    ["room", "Zimmer", "номер / комната"],
+    ["room key", "Zimmerschlüssel", "ключ от номера"],
+    ["floor", "Etage / Stockwerk", "этаж"],
+    ["luggage", "Gepäck", "багаж"],
+  ]},
+  { t: ["Im Hotel", "В отеле"], items: [
+    ["I have a reservation.", "Ich habe eine Reservierung.", "У меня бронь."],
+    ["Is breakfast included?", "Ist Frühstück inklusive?", "Завтрак включён?"],
+    ["What time is check-out?", "Wann ist der Check-out?", "Во сколько выезд?"],
+    ["Can we leave our luggage here?", "Können wir unser Gepäck hier lassen?", "Можно оставить здесь багаж?"],
+    ["The air conditioning doesn't work.", "Die Klimaanlage funktioniert nicht.", "Кондиционер не работает.", "„air conditioning“ = Klimaanlage. In Singapur überall an!", "«air conditioning» = кондиционер. В Сингапуре он везде!"],
+  ]},
+  { t: ["Gespräch", "Диалог"], dialog: "hotel" },
 ]},
 ];
 
-// ===== ДИАЛОГИ И ОБЪЯВЛЕНИЯ =====
-const DIALOGS = {
-  gangway: { title: "У трапа", icon: "👋", who: ["Экипаж", "Вы"], lines: [
-    [0, "Good morning, madam! Welcome on board. Could I see your cruise card, please?", "Доброе утро! Добро пожаловать на борт. Можно вашу круизную карту?"],
-    [1, "Sorry, I didn't catch that. Could you say that again, please?", "Простите, я не расслышала. Не могли бы вы повторить?"],
-    [0, "Of course. Your cruise card, please. It's the blue card with your name on it.", "Конечно. Вашу круизную карту, пожалуйста. Это синяя карта с вашим именем."],
-    [1, "Ah, I see. Here you are. Sorry, my English is not very good.", "А, понятно. Вот, пожалуйста. Извините, мой английский не очень хороший."],
-    [0, "Don't worry, your English is fine! Is this your first cruise?", "Не волнуйтесь, у вас хороший английский! Это ваш первый круиз?"],
-    [1, "Yes, it is. I'm really looking forward to the trip.", "Да. Я очень жду эту поездку."],
-    [0, "Wonderful! If you need anything, Guest Services is on deck five.", "Чудесно! Если что-то понадобится — служба гостей на пятой палубе."],
-    [1, "Thank you so much for your help. You're very kind.", "Большое спасибо за помощь. Вы очень любезны."],
+// ===== GESPRÄCHE & DURCHSAGEN (kurz & einfach) =====
+// lines: [Sprecher, englisch, deutsch, russisch] – qs: [[Frage DE, Frage RU], [[richtig DE, RU], [falsch], [falsch]]]
+const RAW_DIALOGS = {
+  gangway: { title: ["An der Gangway", "У трапа"], icon: "👋", who: [["Crew", "Экипаж"], ["Du", "Вы"]], lines: [
+    [0, "Good morning! Welcome on board.", "Guten Morgen! Willkommen an Bord.", "Доброе утро! Добро пожаловать на борт."],
+    [1, "Good morning! Thank you.", "Guten Morgen! Danke.", "Доброе утро! Спасибо."],
+    [0, "Your cruise card, please.", "Ihre Bordkarte, bitte.", "Вашу круизную карту, пожалуйста."],
+    [1, "Sorry, I don't understand. Slowly, please.", "Entschuldigung, ich verstehe nicht. Langsam, bitte.", "Извините, я не понимаю. Медленнее, пожалуйста."],
+    [0, "Your cruise card. The blue card.", "Ihre Bordkarte. Die blaue Karte.", "Вашу круизную карту. Синюю карту."],
+    [1, "Ah, yes! Here you are.", "Ah, ja! Bitte schön.", "А, да! Вот, пожалуйста."],
+    [0, "Thank you. Have a nice day!", "Danke. Einen schönen Tag!", "Спасибо. Хорошего дня!"],
+    [1, "Thank you very much!", "Vielen Dank!", "Большое спасибо!"],
   ], qs: [
-    ["Что хочет увидеть экипаж?", ["Круизную карту", "Паспорт", "Билет в ресторан"]],
-    ["Какого цвета карта?", ["Синяя", "Белая", "Красная"]],
-    ["Где служба гостей?", ["На 5-й палубе", "На 3-й палубе", "Рядом с бассейном"]],
+    [["Was möchte die Crew sehen?", "Что хочет увидеть экипаж?"], [["Die Bordkarte", "Круизную карту"], ["Den Reisepass", "Паспорт"], ["Ein Ticket", "Билет"]]],
+    [["Welche Farbe hat die Karte?", "Какого цвета карта?"], [["Blau", "Синяя"], ["Rot", "Красная"], ["Weiß", "Белая"]]],
   ]},
-  market: { title: "На рынке", icon: "🧺", who: ["Продавец", "Вы"], lines: [
-    [0, "Hello! Can I help you?", "Здравствуйте! Вам помочь?"],
-    [1, "Hello! How much is this?", "Здравствуйте! Сколько стоит вот это?"],
-    [0, "It's twenty-five dollars.", "Двадцать пять долларов."],
-    [1, "Twenty-five? Hmm, that's too expensive.", "Двадцать пять? Хм, это слишком дорого."],
-    [0, "OK, for you twenty dollars.", "Ладно, для вас — двадцать долларов."],
-    [1, "Can I pay by card?", "Можно оплатить картой?"],
-    [0, "Sorry, cash only.", "Извините, только наличные."],
-    [1, "No problem. Here you are.", "Без проблем. Вот, пожалуйста."],
-    [0, "Thank you! Here is your change.", "Спасибо! Вот ваша сдача."],
+  market: { title: ["Auf dem Markt", "На рынке"], icon: "🧺", who: [["Verkäufer", "Продавец"], ["Du", "Вы"]], lines: [
+    [0, "Hello! Can I help you?", "Hallo! Kann ich Ihnen helfen?", "Здравствуйте! Вам помочь?"],
+    [1, "Yes, please. How much is it?", "Ja, bitte. Wie viel kostet das?", "Да, пожалуйста. Сколько это стоит?"],
+    [0, "It's twenty dollars.", "Es kostet zwanzig Dollar.", "Двадцать долларов."],
+    [1, "Twenty? That's too expensive.", "Zwanzig? Das ist zu teuer.", "Двадцать? Это слишком дорого."],
+    [0, "OK. Fifteen dollars.", "Okay. Fünfzehn Dollar.", "Ладно. Пятнадцать долларов."],
+    [1, "By card, please.", "Mit Karte, bitte.", "Картой, пожалуйста."],
+    [0, "Sorry, cash only.", "Tut mir leid, nur Bargeld.", "Извините, только наличные."],
+    [1, "No problem. Here you are.", "Kein Problem. Bitte schön.", "Без проблем. Вот, пожалуйста."],
+    [0, "Thank you! Here is your change.", "Danke! Hier ist Ihr Wechselgeld.", "Спасибо! Вот ваша сдача."],
   ], qs: [
-    ["Сколько стоит вещь сначала?", ["25 долларов", "20 долларов", "50 долларов"]],
-    ["Как она платит в итоге?", ["Наличными", "Картой", "Никак"]],
+    [["Was kostet es zuerst?", "Сколько это стоит сначала?"], [["20 Dollar", "20 долларов"], ["15 Dollar", "15 долларов"], ["50 Dollar", "50 долларов"]]],
+    [["Wie bezahlt sie am Ende?", "Как она платит в итоге?"], [["Bar", "Наличными"], ["Mit Karte", "Картой"], ["Gar nicht", "Никак"]]],
   ]},
-  time: { title: "У службы гостей", icon: "⏰", who: ["Вы", "Экипаж"], lines: [
-    [0, "Excuse me, what time is it?", "Извините, который час?"],
-    [1, "It's quarter past three.", "Четверть четвёртого."],
-    [0, "Thank you. What time do we have to be back on the ship?", "Спасибо. Во сколько нам нужно вернуться на корабль?"],
-    [1, "All aboard time is five thirty pm. Please don't be late!", "Все на борту в 17:30. Пожалуйста, не опаздывайте!"],
-    [0, "Five thirty. OK. And what time does the restaurant open?", "В половине шестого. Хорошо. А во сколько открывается ресторан?"],
-    [1, "The restaurant opens at six thirty in the evening.", "Ресторан открывается в половине седьмого вечера."],
-    [0, "Great, thank you!", "Отлично, спасибо!"],
+  time: { title: ["Wann zurück an Bord?", "Когда вернуться на борт?"], icon: "⏰", who: [["Du", "Вы"], ["Crew", "Экипаж"]], lines: [
+    [0, "Excuse me, what time is it?", "Entschuldigung, wie spät ist es?", "Извините, который час?"],
+    [1, "It's ten o'clock.", "Es ist zehn Uhr.", "Десять часов."],
+    [0, "Thank you. What is the all aboard time?", "Danke. Wann müssen wir wieder an Bord sein?", "Спасибо. Во сколько нужно вернуться на борт?"],
+    [1, "All aboard time is five thirty pm.", "Um 17:30 Uhr müssen alle an Bord sein.", "Все должны быть на борту в 17:30."],
+    [0, "Five thirty pm. Thank you!", "17:30 Uhr. Danke!", "17:30. Спасибо!"],
+    [1, "Don't be late!", "Kommen Sie nicht zu spät!", "Не опаздывайте!"],
   ], qs: [
-    ["Который час?", ["15:15", "14:45", "15:30"]],
-    ["Во сколько нужно вернуться на борт?", ["В 17:30", "В 15:30", "В 18:30"]],
-    ["Во сколько открывается ресторан?", ["В 18:30", "В 17:30", "В 16:30"]],
+    [["Wie spät ist es?", "Который час?"], [["10 Uhr", "10 часов"], ["9:30 Uhr", "9:30"], ["11 Uhr", "11 часов"]]],
+    [["Wann muss sie wieder an Bord sein?", "Когда нужно вернуться на борт?"], [["17:30 Uhr", "В 17:30"], ["15:30 Uhr", "В 15:30"], ["18:30 Uhr", "В 18:30"]]],
   ]},
-  captain: { title: "Объявление капитана", icon: "📢", who: ["Капитан"], lines: [
-    [0, "Good morning, ladies and gentlemen. This is your captain speaking.", "Доброе утро, дамы и господа. Говорит ваш капитан."],
-    [0, "We will arrive in Penang at eight o'clock this morning.", "Сегодня в восемь утра мы прибываем в Пенанг."],
-    [0, "The weather is sunny and hot, about thirty-two degrees.", "Погода солнечная и жаркая, около тридцати двух градусов."],
-    [0, "Please take your cruise card and your passport when you go ashore.", "Пожалуйста, берите с собой круизную карту и паспорт, когда сходите на берег."],
-    [0, "All aboard time is nine thirty pm.", "Все должны вернуться на борт к 21:30."],
-    [0, "Have a wonderful day!", "Чудесного вам дня!"],
+  captain: { title: ["Durchsage vom Kapitän", "Объявление капитана"], icon: "📢", who: [["Kapitän", "Капитан"]], lines: [
+    [0, "Good morning. This is your captain.", "Guten Morgen. Hier spricht Ihr Kapitän.", "Доброе утро. Говорит ваш капитан."],
+    [0, "Today we are in Penang.", "Heute sind wir in Penang.", "Сегодня мы в Пенанге."],
+    [0, "It is sunny and very hot.", "Es ist sonnig und sehr heiß.", "Солнечно и очень жарко."],
+    [0, "Please take your cruise card and your passport.", "Bitte nehmen Sie Bordkarte und Reisepass mit.", "Пожалуйста, возьмите круизную карту и паспорт."],
+    [0, "All aboard time is nine thirty pm.", "Um 21:30 Uhr müssen alle wieder an Bord sein.", "Все должны вернуться на борт к 21:30."],
+    [0, "Have a nice day!", "Einen schönen Tag!", "Хорошего дня!"],
   ], qs: [
-    ["Где и когда прибывает корабль?", ["В Пенанг в 8 утра", "В Сингапур в 8 утра", "В Пенанг в 18 часов"]],
-    ["Что нужно взять на берег?", ["Круизную карту и паспорт", "Спасательный жилет", "Только наличные"]],
-    ["Когда нужно вернуться на борт?", ["В 21:30", "В 17:30", "В 22:00"]],
+    [["Wo ist das Schiff heute?", "Где сегодня корабль?"], [["In Penang", "В Пенанге"], ["In Singapur", "В Сингапуре"], ["In Bangkok", "В Бангкоке"]]],
+    [["Was soll man mitnehmen?", "Что нужно взять с собой?"], [["Bordkarte und Reisepass", "Круизную карту и паспорт"], ["Die Rettungsweste", "Спасательный жилет"], ["Nichts", "Ничего"]]],
+    [["Wann muss man wieder an Bord sein?", "Когда нужно вернуться на борт?"], [["21:30 Uhr", "В 21:30"], ["17:30 Uhr", "В 17:30"], ["22:00 Uhr", "В 22:00"]]],
   ]},
-  order: { title: "В ресторане", icon: "🍽️", who: ["Официант", "Вы"], lines: [
-    [0, "Good evening! Do you have a reservation?", "Добрый вечер! У вас забронировано?"],
-    [1, "No, we don't. A table for two, please.", "Нет. Столик на двоих, пожалуйста."],
-    [0, "Of course. Please follow me. Here is the menu.", "Конечно. Пройдёмте. Вот меню."],
-    [0, "Would you like something to drink?", "Что-нибудь выпьете?"],
-    [1, "Yes, a glass of white wine and a sparkling water, please.", "Да, бокал белого вина и газированную воду, пожалуйста."],
-    [0, "Are you ready to order?", "Вы готовы сделать заказ?"],
-    [1, "What do you recommend?", "Что вы посоветуете?"],
-    [0, "The fish is very good today.", "Сегодня очень хорошая рыба."],
-    [1, "Then I'd like the fish, please.", "Тогда я возьму рыбу, пожалуйста."],
+  order: { title: ["Im Restaurant", "В ресторане"], icon: "🍽️", who: [["Kellner", "Официант"], ["Du", "Вы"]], lines: [
+    [0, "Good evening! A table for two?", "Guten Abend! Ein Tisch für zwei?", "Добрый вечер! Столик на двоих?"],
+    [1, "Yes, please.", "Ja, gerne.", "Да, пожалуйста."],
+    [0, "Here is the menu. Something to drink?", "Hier ist die Speisekarte. Etwas zu trinken?", "Вот меню. Что-нибудь выпить?"],
+    [1, "A white wine and a water, please.", "Einen Weißwein und ein Wasser, bitte.", "Белое вино и воду, пожалуйста."],
+    [0, "Still or sparkling?", "Still oder mit Kohlensäure?", "Без газа или с газом?"],
+    [1, "Sparkling, please.", "Mit Kohlensäure, bitte.", "С газом, пожалуйста."],
+    [1, "What do you recommend?", "Was empfehlen Sie?", "Что вы посоветуете?"],
+    [0, "The fish is very good.", "Der Fisch ist sehr gut.", "Рыба очень хорошая."],
+    [1, "Then I'd like the fish, please.", "Dann hätte ich gern den Fisch, bitte.", "Тогда я возьму рыбу, пожалуйста."],
   ], qs: [
-    ["Был ли у неё забронирован столик?", ["Нет", "Да, на двоих", "Да, на четверых"]],
-    ["Что она пьёт?", ["Белое вино и газированную воду", "Пиво и кофе", "Красное вино и воду без газа"]],
-    ["Что советует официант?", ["Рыбу", "Курицу", "Десерт"]],
+    [["Was trinkt sie?", "Что она пьёт?"], [["Weißwein und Wasser", "Белое вино и воду"], ["Bier und Kaffee", "Пиво и кофе"], ["Tee", "Чай"]]],
+    [["Welches Wasser?", "Какую воду?"], [["Mit Kohlensäure", "С газом"], ["Ohne Kohlensäure", "Без газа"], ["Gar keins", "Никакую"]]],
+    [["Was empfiehlt der Kellner?", "Что советует официант?"], [["Den Fisch", "Рыбу"], ["Das Hähnchen", "Курицу"], ["Die Nudeln", "Лапшу"]]],
   ]},
-  food: { title: "За едой", icon: "🍴", who: ["Вы", "Официантка"], lines: [
-    [0, "Excuse me! Could I have a fork, please?", "Извините! Можно мне вилку, пожалуйста?"],
-    [1, "Of course. Here you are.", "Конечно. Вот, пожалуйста."],
-    [0, "Thank you. What meat is this? Is it chicken or pork?", "Спасибо. Что это за мясо? Курица или свинина?"],
-    [1, "It's chicken. Chicken rice is very famous in Singapore.", "Это курица. Курица с рисом — очень известное блюдо в Сингапуре."],
-    [0, "Is it spicy?", "Это острое?"],
-    [1, "No, but the red sauce is very spicy!", "Нет, но красный соус очень острый!"],
-    [0, "It's delicious! Can we have the bill, please?", "Очень вкусно! Можно нам счёт, пожалуйста?"],
-    [1, "Sure. Together or separately?", "Конечно. Вместе или отдельно?"],
-    [0, "Together, please. Is service included?", "Вместе, пожалуйста. Обслуживание включено?"],
-    [1, "Yes, service is included.", "Да, обслуживание включено."],
+  food: { title: ["Beim Essen", "За едой"], icon: "🍴", who: [["Du", "Вы"], ["Kellnerin", "Официантка"]], lines: [
+    [0, "Excuse me! A fork, please.", "Entschuldigung! Eine Gabel, bitte.", "Извините! Вилку, пожалуйста."],
+    [1, "Of course. Here you are.", "Natürlich. Bitte schön.", "Конечно. Вот, пожалуйста."],
+    [0, "Thank you. What meat is this?", "Danke. Was für Fleisch ist das?", "Спасибо. Что это за мясо?"],
+    [1, "It's chicken.", "Das ist Hähnchen.", "Это курица."],
+    [0, "Is it spicy?", "Ist es scharf?", "Это острое?"],
+    [1, "No. But the red sauce is very spicy!", "Nein. Aber die rote Soße ist sehr scharf!", "Нет. Но красный соус очень острый!"],
+    [0, "It's delicious! The bill, please.", "Es ist köstlich! Die Rechnung, bitte.", "Очень вкусно! Счёт, пожалуйста."],
+    [1, "Together or separately?", "Zusammen oder getrennt?", "Вместе или отдельно?"],
+    [0, "Together, please.", "Zusammen, bitte.", "Вместе, пожалуйста."],
   ], qs: [
-    ["Что это за мясо?", ["Курица", "Свинина", "Говядина"]],
-    ["Что очень острое?", ["Красный соус", "Рис", "Курица"]],
-    ["Как они платят?", ["Вместе", "Отдельно", "Круизной картой"]],
+    [["Was möchte sie zuerst?", "Что она просит сначала?"], [["Eine Gabel", "Вилку"], ["Einen Löffel", "Ложку"], ["Ein Messer", "Нож"]]],
+    [["Was für Fleisch ist es?", "Что это за мясо?"], [["Hähnchen", "Курица"], ["Schwein", "Свинина"], ["Rind", "Говядина"]]],
+    [["Was ist sehr scharf?", "Что очень острое?"], [["Die rote Soße", "Красный соус"], ["Der Reis", "Рис"], ["Das Hähnchen", "Курица"]]],
   ]},
-  directions: { title: "Как пройти", icon: "🧭", who: ["Вы", "Прохожий"], lines: [
-    [0, "Excuse me, how do I get to the MRT station?", "Извините, как дойти до станции MRT?"],
-    [1, "Go straight ahead and turn left at the traffic lights.", "Идите прямо и на светофоре поверните налево."],
-    [0, "Sorry, could you speak more slowly, please?", "Простите, не могли бы вы говорить помедленнее?"],
-    [1, "Sure. Straight ahead. Then left at the traffic lights.", "Конечно. Прямо. Потом на светофоре налево."],
-    [0, "Is it far?", "Это далеко?"],
-    [1, "No, it's about five minutes on foot. It's next to the bank.", "Нет, минут пять пешком. Это рядом с банком."],
-    [0, "Thank you very much!", "Большое спасибо!"],
-    [1, "You're welcome!", "Пожалуйста!"],
+  directions: { title: ["Nach dem Weg fragen", "Как пройти"], icon: "🧭", who: [["Du", "Вы"], ["Passant", "Прохожий"]], lines: [
+    [0, "Excuse me! Where is the MRT station?", "Entschuldigung! Wo ist die MRT-Station?", "Извините! Где станция метро?"],
+    [1, "Go straight on. Then turn left.", "Gehen Sie geradeaus. Dann biegen Sie links ab.", "Идите прямо. Потом поверните налево."],
+    [0, "Sorry. Slowly, please.", "Entschuldigung. Langsam, bitte.", "Извините. Медленнее, пожалуйста."],
+    [1, "Straight on. Then left.", "Geradeaus. Dann links.", "Прямо. Потом налево."],
+    [0, "Is it far?", "Ist es weit?", "Это далеко?"],
+    [1, "No. Five minutes on foot. It's next to the bank.", "Nein. Fünf Minuten zu Fuß. Es ist neben der Bank.", "Нет. Пять минут пешком. Рядом с банком."],
+    [0, "Thank you very much!", "Vielen Dank!", "Большое спасибо!"],
   ], qs: [
-    ["Где нужно повернуть?", ["На светофоре налево", "На углу направо", "Никуда не поворачивать"]],
-    ["Как далеко идти?", ["Около 5 минут пешком", "Около 15 минут пешком", "Нужно ехать на автобусе"]],
-    ["Где станция?", ["Рядом с банком", "Напротив порта", "За рынком"]],
+    [["Wohin soll sie abbiegen?", "Куда нужно повернуть?"], [["Nach links", "Налево"], ["Nach rechts", "Направо"], ["Gar nicht", "Никуда"]]],
+    [["Wie weit ist es?", "Как далеко?"], [["5 Minuten zu Fuß", "5 минут пешком"], ["15 Minuten zu Fuß", "15 минут пешком"], ["Man braucht ein Taxi", "Нужно такси"]]],
+    [["Wo ist die Station?", "Где станция?"], [["Neben der Bank", "Рядом с банком"], ["Gegenüber vom Hafen", "Напротив порта"], ["An der Ampel", "На светофоре"]]],
   ]},
-  tour: { title: "Покупаем экскурсию", icon: "🌴", who: ["Вы", "Касса экскурсий"], lines: [
-    [0, "Hello! Two tickets for the city tour, please.", "Здравствуйте! Два билета на обзорную экскурсию, пожалуйста."],
-    [1, "Sure. That's sixty dollars.", "Конечно. С вас шестьдесят долларов."],
-    [0, "What time does the tour start?", "Во сколько начинается экскурсия?"],
-    [1, "It starts at ten o'clock, at the main entrance.", "Она начинается в десять часов у главного входа."],
-    [0, "How long does it take?", "Сколько она длится?"],
-    [1, "About three hours. Don't forget sunscreen and water. It's very hot today!", "Около трёх часов. Не забудьте солнцезащитный крем и воду. Сегодня очень жарко!"],
-    [0, "Can I take photos on the tour?", "Можно фотографировать на экскурсии?"],
-    [1, "Of course!", "Конечно!"],
+  tour: { title: ["Tickets für die Tour", "Билеты на экскурсию"], icon: "🌴", who: [["Du", "Вы"], ["Ticketschalter", "Касса"]], lines: [
+    [0, "Hello! Two tickets, please.", "Hallo! Zwei Tickets, bitte.", "Здравствуйте! Два билета, пожалуйста."],
+    [1, "That's forty dollars.", "Das macht vierzig Dollar.", "С вас сорок долларов."],
+    [0, "Where does the tour start?", "Wo beginnt die Tour?", "Где начинается экскурсия?"],
+    [1, "Here, at the entrance. At ten o'clock.", "Hier, am Eingang. Um zehn Uhr.", "Здесь, у входа. В десять часов."],
+    [0, "Can I take photos?", "Darf ich Fotos machen?", "Можно фотографировать?"],
+    [1, "Yes, of course! And take water. It's very hot today!", "Ja, natürlich! Und nehmen Sie Wasser mit. Heute ist es sehr heiß!", "Да, конечно! И возьмите воду. Сегодня очень жарко!"],
   ], qs: [
-    ["Сколько билетов она покупает?", ["Два", "Один", "Три"]],
-    ["Когда и где начинается экскурсия?", ["В 10 часов у главного входа", "В 3 часа в порту", "В 10 часов у выхода"]],
-    ["Сколько длится экскурсия?", ["Около трёх часов", "Около часа", "Весь день"]],
+    [["Wie viele Tickets kauft sie?", "Сколько билетов она покупает?"], [["Zwei", "Два"], ["Eins", "Один"], ["Drei", "Три"]]],
+    [["Wann beginnt die Tour?", "Когда начинается экскурсия?"], [["Um 10 Uhr", "В 10 часов"], ["Um 9 Uhr", "В 9 часов"], ["Um 11 Uhr", "В 11 часов"]]],
+    [["Was soll sie mitnehmen?", "Что ей взять с собой?"], [["Wasser", "Воду"], ["Einen Regenschirm", "Зонт"], ["Den Reisepass", "Паспорт"]]],
   ]},
-  pharmacy: { title: "В аптеке", icon: "💊", who: ["Фармацевт", "Вы"], lines: [
-    [0, "Hello, can I help you?", "Здравствуйте, чем могу помочь?"],
-    [1, "Yes, please. I feel seasick.", "Да, пожалуйста. Меня укачало."],
-    [0, "Oh, I'm sorry. These tablets are very good.", "Ой, сочувствую. Вот эти таблетки очень хорошие."],
-    [1, "How often should I take them?", "Как часто их принимать?"],
-    [0, "One tablet, two times a day.", "По одной таблетке два раза в день."],
-    [1, "Thank you. And do you have mosquito spray?", "Спасибо. А спрей от комаров у вас есть?"],
-    [0, "Yes, here you are. That's eighteen dollars together.", "Да, вот, пожалуйста. Всего восемнадцать долларов."],
-    [1, "Can I pay by card?", "Можно оплатить картой?"],
-    [0, "Of course.", "Конечно."],
+  pharmacy: { title: ["In der Apotheke", "В аптеке"], icon: "💊", who: [["Apothekerin", "Фармацевт"], ["Du", "Вы"]], lines: [
+    [0, "Hello! Can I help you?", "Hallo! Kann ich Ihnen helfen?", "Здравствуйте! Вам помочь?"],
+    [1, "Yes, please. I feel seasick.", "Ja, bitte. Mir ist seekrank.", "Да, пожалуйста. Меня укачало."],
+    [0, "Take this. One tablet, twice a day.", "Nehmen Sie das. Eine Tablette, zweimal am Tag.", "Возьмите это. Одна таблетка два раза в день."],
+    [1, "Twice a day. OK. And I need a plaster.", "Zweimal am Tag. Okay. Und ich brauche ein Pflaster.", "Два раза в день. Хорошо. И мне нужен пластырь."],
+    [0, "Here you are. That's ten dollars.", "Bitte schön. Das macht zehn Dollar.", "Вот, пожалуйста. С вас десять долларов."],
+    [1, "By card, please.", "Mit Karte, bitte.", "Картой, пожалуйста."],
   ], qs: [
-    ["Какая у неё проблема?", ["Её укачало", "У неё болит голова", "Она обгорела на солнце"]],
-    ["Как часто принимать таблетки?", ["Два раза в день", "Один раз в день", "Три раза в день"]],
-    ["Что она покупает ещё?", ["Спрей от комаров", "Солнцезащитный крем", "Пластырь"]],
+    [["Was ist ihr Problem?", "Какая у неё проблема?"], [["Sie ist seekrank", "Её укачало"], ["Kopfschmerzen", "Болит голова"], ["Sonnenbrand", "Солнечный ожог"]]],
+    [["Wie oft soll sie die Tablette nehmen?", "Как часто принимать таблетку?"], [["Zweimal am Tag", "Два раза в день"], ["Einmal am Tag", "Один раз в день"], ["Dreimal am Tag", "Три раза в день"]]],
+    [["Was kauft sie noch?", "Что она покупает ещё?"], [["Ein Pflaster", "Пластырь"], ["Mückenspray", "Спрей от комаров"], ["Sonnencreme", "Солнцезащитный крем"]]],
   ]},
-  smalltalk: { title: "Беседа на палубе", icon: "💬", who: ["Вы", "Попутчик"], lines: [
-    [0, "Hello! Is this seat free?", "Здравствуйте! Это место свободно?"],
-    [1, "Yes, of course. Where are you from?", "Да, конечно. Откуда вы?"],
-    [0, "I'm from Germany. And you?", "Я из Германии. А вы?"],
-    [1, "I'm from Australia. Is this your first cruise?", "Я из Австралии. Это ваш первый круиз?"],
-    [0, "Yes, it's my first cruise. And you?", "Да, мой первый круиз. А у вас?"],
-    [1, "No, it's my third. Do you like the ship?", "Нет, уже третий. Вам нравится корабль?"],
-    [0, "Yes, it's beautiful! Where are you going today?", "Да, очень красиво! Куда вы сегодня собираетесь?"],
-    [1, "We're going to the botanic gardens. Have a nice day!", "Мы идём в ботанический сад. Хорошего дня!"],
-    [0, "You too! See you at dinner!", "И вам тоже! Увидимся за ужином!"],
+  smalltalk: { title: ["Smalltalk an Deck", "Беседа на палубе"], icon: "💬", who: [["Du", "Вы"], ["Mitreisender", "Попутчик"]], lines: [
+    [0, "Hello! Is this seat free?", "Hallo! Ist dieser Platz frei?", "Здравствуйте! Это место свободно?"],
+    [1, "Yes! Where are you from?", "Ja! Woher kommen Sie?", "Да! Откуда вы?"],
+    [0, "I'm from Germany. And you?", "Ich komme aus Deutschland. Und Sie?", "Я из Германии. А вы?"],
+    [1, "I'm from Australia. Is this your first cruise?", "Ich komme aus Australien. Ist das Ihre erste Kreuzfahrt?", "Я из Австралии. Это ваш первый круиз?"],
+    [0, "Yes, it is. And you?", "Ja. Und Ihre?", "Да. А у вас?"],
+    [1, "No, my third. Have a nice day!", "Nein, meine dritte. Einen schönen Tag!", "Нет, третий. Хорошего дня!"],
+    [0, "You too!", "Ihnen auch!", "И вам тоже!"],
   ], qs: [
-    ["Откуда мужчина?", ["Из Австралии", "Из Америки", "Из Англии"]],
-    ["Какой это для него круиз?", ["Третий", "Первый", "Второй"]],
-    ["Куда он идёт сегодня?", ["В ботанический сад", "В музей", "На рынок"]],
+    [["Woher kommt der Mann?", "Откуда мужчина?"], [["Aus Australien", "Из Австралии"], ["Aus Amerika", "Из Америки"], ["Aus England", "Из Англии"]]],
+    [["Die wievielte Kreuzfahrt ist es für ihn?", "Какой это для него круиз?"], [["Die dritte", "Третий"], ["Die erste", "Первый"], ["Die zweite", "Второй"]]],
   ]},
-  hotel: { title: "В отеле в Сингапуре", icon: "🏨", who: ["Ресепшн", "Вы"], lines: [
-    [0, "Good afternoon! Welcome to the hotel. How can I help you?", "Добрый день! Добро пожаловать в отель. Чем могу помочь?"],
-    [1, "Hello! I have a reservation for two nights.", "Здравствуйте! У меня бронь на две ночи."],
-    [0, "Yes, a double room for two nights. Can I see your passport, please?", "Да, двухместный номер на две ночи. Можно ваш паспорт?"],
-    [1, "Here you are. Is breakfast included?", "Вот, пожалуйста. Завтрак включён?"],
-    [0, "Yes, breakfast is from seven to ten in the morning, on the second floor.", "Да, завтрак с семи до десяти утра на втором этаже."],
-    [1, "Great. What time is check-out?", "Отлично. Во сколько выезд?"],
-    [0, "Check-out is at twelve o'clock. Here is your room key. Your room is on the fifth floor.", "Выезд в двенадцать часов. Вот ключ от номера. Ваш номер на пятом этаже."],
-    [1, "Thank you! Can we leave our luggage here on the last day?", "Спасибо! Можно в последний день оставить у вас багаж?"],
-    [0, "Of course, no problem.", "Конечно, без проблем."],
+  shuttle: { title: ["Durchsage: Shuttle in Vietnam", "Объявление: шаттл во Вьетнаме"], icon: "🚌", who: [["Durchsage", "Объявление"]], lines: [
+    [0, "Welcome to Phu My in Vietnam.", "Willkommen in Phu My in Vietnam.", "Добро пожаловать в Фуми, Вьетнам."],
+    [0, "The drive to Ho Chi Minh City is two hours.", "Die Fahrt nach Ho-Chi-Minh-Stadt dauert zwei Stunden.", "Дорога до Хошимина — два часа."],
+    [0, "The shuttle bus leaves from the pier.", "Der Shuttlebus fährt am Pier ab.", "Шаттл отправляется от пирса."],
+    [0, "The last shuttle back is at four pm.", "Der letzte Shuttle zurück fährt um 16 Uhr.", "Последний шаттл обратно — в 16 часов."],
+    [0, "All aboard time is six thirty pm.", "Um 18:30 Uhr müssen alle an Bord sein.", "Все должны вернуться на борт к 18:30."],
   ], qs: [
-    ["На сколько ночей бронь?", ["На две ночи", "На три ночи", "На одну ночь"]],
-    ["Когда завтрак?", ["С 7 до 10 часов", "С 6 до 9 часов", "С 8 до 11 часов"]],
-    ["На каком этаже номер?", ["На пятом", "На втором", "На двенадцатом"]],
+    [["Wie lange dauert die Fahrt?", "Сколько ехать?"], [["Zwei Stunden", "Два часа"], ["30 Minuten", "30 минут"], ["Vier Stunden", "Четыре часа"]]],
+    [["Wo fährt der Bus ab?", "Откуда отправляется автобус?"], [["Am Pier", "От пирса"], ["Am Hotel", "От отеля"], ["Am Bahnhof", "От вокзала"]]],
+    [["Wann fährt der letzte Shuttle zurück?", "Когда последний шаттл обратно?"], [["Um 16 Uhr", "В 16 часов"], ["Um 18:30 Uhr", "В 18:30"], ["Um 14 Uhr", "В 14 часов"]]],
   ]},
-  shuttle: { title: "Объявление: шаттл во Вьетнаме", icon: "🚌", extra: true, who: ["Объявление"], lines: [
-    [0, "Good morning, ladies and gentlemen. Welcome to Phu My in Vietnam.", "Доброе утро, дамы и господа. Добро пожаловать в Фуми, Вьетнам."],
-    [0, "The drive to Ho Chi Minh City takes about two hours.", "Дорога до Хошимина занимает около двух часов."],
-    [0, "The shuttle buses leave from the pier every thirty minutes.", "Шаттлы отправляются от пирса каждые тридцать минут."],
-    [0, "The last shuttle back to the ship leaves the city at four pm.", "Последний шаттл обратно к кораблю уходит из города в 16 часов."],
-    [0, "All aboard time is six thirty pm.", "Все должны вернуться на борт к 18:30."],
+  hotel: { title: ["Im Hotel", "В отеле"], icon: "🏨", who: [["Rezeption", "Ресепшн"], ["Du", "Вы"]], lines: [
+    [0, "Good afternoon! Welcome!", "Guten Tag! Willkommen!", "Добрый день! Добро пожаловать!"],
+    [1, "Hello! I have a reservation.", "Hallo! Ich habe eine Reservierung.", "Здравствуйте! У меня бронь."],
+    [0, "Your passport, please.", "Ihren Reisepass, bitte.", "Ваш паспорт, пожалуйста."],
+    [1, "Here you are. Is breakfast included?", "Bitte schön. Ist Frühstück inklusive?", "Вот, пожалуйста. Завтрак включён?"],
+    [0, "Yes. Breakfast is from seven to ten.", "Ja. Frühstück gibt es von sieben bis zehn.", "Да. Завтрак с семи до десяти."],
+    [1, "And what time is check-out?", "Und wann ist der Check-out?", "А во сколько выезд?"],
+    [0, "At twelve o'clock. Here is your room key. Your room is on floor five.", "Um zwölf Uhr. Hier ist Ihr Zimmerschlüssel. Ihr Zimmer ist auf Etage fünf.", "В двенадцать часов. Вот ключ от номера. Ваш номер на пятом этаже."],
   ], qs: [
-    ["Сколько ехать до города?", ["Около двух часов", "Около 30 минут", "Около четырёх часов"]],
-    ["Как часто ходят шаттлы?", ["Каждые 30 минут", "Каждый час", "Только один раз"]],
-    ["Когда уходит последний шаттл обратно?", ["В 16 часов", "В 18:30", "В 14 часов"]],
+    [["Wann gibt es Frühstück?", "Когда завтрак?"], [["Von 7 bis 10 Uhr", "С 7 до 10 часов"], ["Von 6 bis 9 Uhr", "С 6 до 9 часов"], ["Von 8 bis 11 Uhr", "С 8 до 11 часов"]]],
+    [["Wann ist der Check-out?", "Во сколько выезд?"], [["Um 12 Uhr", "В 12 часов"], ["Um 10 Uhr", "В 10 часов"], ["Um 11 Uhr", "В 11 часов"]]],
+    [["Auf welcher Etage ist das Zimmer?", "На каком этаже номер?"], [["Etage 5", "На пятом"], ["Etage 2", "На втором"], ["Etage 7", "На седьмом"]]],
   ]},
-  drill: { title: "Объявление: учебная тревога", icon: "🦺", extra: true, who: ["Объявление"], lines: [
-    [0, "Ladies and gentlemen, may I have your attention, please.", "Дамы и господа, прошу внимания."],
-    [0, "The safety drill will start at four pm.", "Учебная тревога начнётся в 16 часов."],
-    [0, "When you hear the signal, please go to your muster station.", "Когда услышите сигнал, пожалуйста, пройдите к своему пункту сбора."],
-    [0, "Your muster station is on your cruise card.", "Ваш пункт сбора указан на круизной карте."],
-    [0, "Please do not use the elevators. Thank you.", "Пожалуйста, не пользуйтесь лифтами. Спасибо."],
+  // Extra-Durchsagen (nur im Hören-Tab)
+  drill: { title: ["Durchsage: Sicherheitsübung", "Объявление: учебная тревога"], icon: "🦺", extra: true, who: [["Durchsage", "Объявление"]], lines: [
+    [0, "Attention, please.", "Achtung, bitte.", "Внимание, пожалуйста."],
+    [0, "The safety drill is at four pm.", "Die Seenotrettungsübung ist um 16 Uhr.", "Учебная тревога — в 16 часов."],
+    [0, "Please go to your muster station.", "Bitte gehen Sie zu Ihrer Sammelstelle.", "Пожалуйста, пройдите к своему пункту сбора."],
+    [0, "Please do not use the elevators.", "Bitte benutzen Sie nicht die Aufzüge.", "Пожалуйста, не пользуйтесь лифтами."],
   ], qs: [
-    ["Когда начинается тревога?", ["В 16 часов", "В 14 часов", "В 18 часов"]],
-    ["Где указан пункт сбора?", ["На круизной карте", "На двери каюты", "На ресепшн"]],
-    ["Чем нельзя пользоваться?", ["Лифтами", "Лестницами", "Спасательным жилетом"]],
+    [["Wann ist die Übung?", "Когда тревога?"], [["Um 16 Uhr", "В 16 часов"], ["Um 14 Uhr", "В 14 часов"], ["Um 18 Uhr", "В 18 часов"]]],
+    [["Was soll man nicht benutzen?", "Чем нельзя пользоваться?"], [["Die Aufzüge", "Лифтами"], ["Die Treppe", "Лестницей"], ["Die Rettungsweste", "Спасательным жилетом"]]],
   ]},
-  tender: { title: "Объявление: тендеры", icon: "🛥️", extra: true, who: ["Объявление"], lines: [
-    [0, "Good morning, ladies and gentlemen.", "Доброе утро, дамы и господа."],
-    [0, "Today we are using tender boats to go ashore.", "Сегодня мы доставляем вас на берег на тендерах."],
-    [0, "Please collect your tender ticket in the theatre on deck five.", "Пожалуйста, получите талон на тендер в театре на пятой палубе."],
-    [0, "The last tender boat back to the ship leaves at five pm.", "Последний тендер обратно на корабль отходит в 17 часов."],
+  tender: { title: ["Durchsage: Tenderboote", "Объявление: тендеры"], icon: "🛥️", extra: true, who: [["Durchsage", "Объявление"]], lines: [
+    [0, "Good morning.", "Guten Morgen.", "Доброе утро."],
+    [0, "Today we go ashore by tender boat.", "Heute geht es mit dem Tenderboot an Land.", "Сегодня на берег — на тендере."],
+    [0, "Tender tickets are in the theatre on deck five.", "Tender-Tickets gibt es im Theater auf Deck fünf.", "Талоны на тендер — в театре на пятой палубе."],
+    [0, "The last tender boat is at five pm.", "Das letzte Tenderboot fährt um 17 Uhr.", "Последний тендер — в 17 часов."],
   ], qs: [
-    ["Как сегодня попасть на берег?", ["На маленьких тендерах", "По трапу", "На автобусе"]],
-    ["Где получить талон?", ["В театре на 5-й палубе", "На ресепшн на 3-й палубе", "У бассейна"]],
-    ["Когда отходит последний тендер обратно?", ["В 17 часов", "В 15 часов", "В 19 часов"]],
+    [["Wie kommt man an Land?", "Как попасть на берег?"], [["Mit dem Tenderboot", "На тендере"], ["Über die Gangway", "По трапу"], ["Mit dem Bus", "На автобусе"]]],
+    [["Wo gibt es die Tickets?", "Где получить талоны?"], [["Im Theater auf Deck 5", "В театре на 5-й палубе"], ["An der Rezeption", "На ресепшн"], ["Am Pool", "У бассейна"]]],
+    [["Wann fährt das letzte Boot?", "Когда последний тендер?"], [["Um 17 Uhr", "В 17 часов"], ["Um 15 Uhr", "В 15 часов"], ["Um 19 Uhr", "В 19 часов"]]],
   ]},
-  delay: { title: "Объявление: опоздание", icon: "🌬️", extra: true, who: ["Капитан"], lines: [
-    [0, "Ladies and gentlemen, this is your captain speaking.", "Дамы и господа, говорит ваш капитан."],
-    [0, "Because of strong wind, we will arrive one hour late.", "Из-за сильного ветра мы прибудем на час позже."],
-    [0, "The new arrival time is nine am.", "Новое время прибытия — 9 утра."],
-    [0, "The new all aboard time is six thirty pm.", "Новое время возвращения на борт — 18:30."],
-    [0, "We are sorry for the delay.", "Приносим извинения за задержку."],
+  delay: { title: ["Durchsage: Verspätung", "Объявление: опоздание"], icon: "🌬️", extra: true, who: [["Kapitän", "Капитан"]], lines: [
+    [0, "This is your captain.", "Hier spricht Ihr Kapitän.", "Говорит ваш капитан."],
+    [0, "We are one hour late.", "Wir sind eine Stunde zu spät.", "Мы опаздываем на час."],
+    [0, "The new all aboard time is six thirty pm.", "Neue Zeit zum Zurückkommen: 18:30 Uhr.", "Новое время возвращения на борт — 18:30."],
+    [0, "Sorry for the delay.", "Entschuldigen Sie die Verspätung.", "Извините за задержку."],
   ], qs: [
-    ["Почему задержка?", ["Из-за сильного ветра", "Из-за дождя", "Из-за чрезвычайной ситуации"]],
-    ["Когда теперь прибывает корабль?", ["В 9 часов", "В 8 часов", "В 10 часов"]],
-    ["Когда теперь нужно вернуться на борт?", ["В 18:30", "В 17:30", "В 19:30"]],
+    [["Wie viel zu spät ist das Schiff?", "На сколько опаздывает корабль?"], [["Eine Stunde", "На час"], ["Zwei Stunden", "На два часа"], ["30 Minuten", "На 30 минут"]]],
+    [["Wann muss man jetzt an Bord sein?", "Когда теперь нужно вернуться?"], [["Um 18:30 Uhr", "В 18:30"], ["Um 17:30 Uhr", "В 17:30"], ["Um 19:30 Uhr", "В 19:30"]]],
   ]},
 };
 
-// ===== СОВЕТЫ В ПОЕЗДКУ =====
-const TIPS = [
-  ["🇸🇬", "Синглиш", "В Сингапуре часто говорят на «синглише» — английском со своими словечками. Не пугайтесь, если звучит непривычно!"],
-  ["👍", "«Can!»", "Значит «Да, можно!» — «Can or not?» значит «Так можно?»"],
-  ["😄", "«… lah»", "Слово-паразит в конце фразы, например «OK lah!». Ничего особенного не значит."],
-  ["🍜", "«Makan»", "Значит «есть, кушать». «Shiok!» — «очень вкусно!»"],
-  ["🥡", "«Tapau»", "Значит «с собой». Можно и просто сказать «take away»."],
-  ["🧻", "Салфетки на столе?", "В хокер-центре пачка салфеток на столе значит: место занято («chope»)."],
-  ["👵", "«Uncle» и «Auntie»", "Так там вежливо обращаются к людям постарше, например у прилавка. Это дружелюбно!"],
-  ["🇲🇾", "Малайзия (Пенанг, Лангкави, Порт-Кланг)", "Деньги: ринггит (RM). «Terima kasih» — спасибо, «Selamat pagi» — доброе утро."],
-  ["🇻🇳", "Вьетнам (Фуми)", "Деньги: донг. «Xin chào» (син чао) — здравствуйте, «Cảm ơn» (кам он) — спасибо."],
-  ["🇹🇭", "Таиланд (Самуи, Лаем-Чабанг)", "Деньги: бат. Женщины говорят «Sawasdee ka» (здравствуйте) и «Khop khun ka» (спасибо). В храме закрыть плечи и колени, обувь снять."],
-  ["🛥️", "Тендеры", "На Самуи на берег обычно возят на маленьких тендерах. Слушайте объявления!"],
-  ["💡", "Чаевые", "В Сингапуре в счёт часто уже включено 10 % за обслуживание. Дополнительные чаевые не обязательны."],
+// ===== REISE-TIPPS =====
+const RAW_TIPS = [
+  ["🇸🇬", ["Singlish", "Синглиш"], ["In Singapur spricht man oft „Singlish“ – Englisch mit eigenen Wörtern. Keine Panik, wenn's anders klingt!", "В Сингапуре часто говорят на «синглише» — английском со своими словечками. Не пугайтесь, если звучит непривычно!"]],
+  ["👍", ["„Can!“", "«Can!»"], ["Heißt: „Ja, geht!“ – „Can or not?“ heißt „Geht das?“", "Значит «Да, можно!» — «Can or not?» значит «Так можно?»"]],
+  ["😄", ["„… lah“", "«… lah»"], ["Ein Füllwort am Satzende, z. B. „OK lah!“. Bedeutet nichts Besonderes.", "Слово-паразит в конце фразы, например «OK lah!». Ничего особенного не значит."]],
+  ["🍜", ["„Makan“", "«Makan»"], ["Heißt „essen“. „Shiok!“ heißt „super lecker!“", "Значит «есть, кушать». «Shiok!» — «очень вкусно!»"]],
+  ["🥡", ["„Tapau“", "«Tapau»"], ["Heißt „zum Mitnehmen“. Man kann aber auch einfach „take away“ sagen.", "Значит «с собой». Можно и просто сказать «take away»."]],
+  ["🧻", ["Taschentuch auf dem Tisch?", "Салфетки на столе?"], ["Im Hawker Centre heißt ein Taschentuchpäckchen auf dem Tisch: Der Platz ist reserviert („chope“).", "В хокер-центре пачка салфеток на столе значит: место занято («chope»)."]],
+  ["👵", ["„Uncle“ & „Auntie“", "«Uncle» и «Auntie»"], ["So nennt man dort freundlich ältere Leute, z. B. am Essensstand. Ist nett gemeint!", "Так там вежливо обращаются к людям постарше, например у прилавка. Это дружелюбно!"]],
+  ["🇲🇾", ["Malaysia (Penang, Langkawi, Port Klang)", "Малайзия (Пенанг, Лангкави, Порт-Кланг)"], ["Geld: Ringgit (RM). „Terima kasih“ heißt danke, „Selamat pagi“ guten Morgen.", "Деньги: ринггит (RM). «Terima kasih» — спасибо, «Selamat pagi» — доброе утро."]],
+  ["🇻🇳", ["Vietnam (Phu My)", "Вьетнам (Фуми)"], ["Geld: Dong. „Xin chào“ heißt hallo, „Cảm ơn“ (sprich: „gam önn“) heißt danke.", "Деньги: донг. «Xin chào» (син чао) — здравствуйте, «Cảm ơn» (кам он) — спасибо."]],
+  ["🇹🇭", ["Thailand (Ko Samui, Laem Chabang)", "Таиланд (Самуи, Лаем-Чабанг)"], ["Geld: Baht. Frauen sagen „Sawasdee ka“ (hallo) und „Khop khun ka“ (danke). Im Tempel Schultern und Knie bedecken, Schuhe aus.", "Деньги: бат. Женщины говорят «Sawasdee ka» (здравствуйте) и «Khop khun ka» (спасибо). В храме закрыть плечи и колени, обувь снять."]],
+  ["🛥️", ["Tenderboote", "Тендеры"], ["Auf Ko Samui geht's meist mit kleinen Tenderbooten an Land. Achte auf die Durchsagen!", "На Самуи на берег обычно возят на маленьких тендерах. Слушайте объявления!"]],
+  ["💡", ["Trinkgeld", "Чаевые"], ["In Singapur stehen oft schon 10 % Service auf der Rechnung. Extra Trinkgeld ist kein Muss.", "В Сингапуре в счёт часто уже включено 10 % за обслуживание. Дополнительные чаевые не обязательны."]],
 ];
+
+// ===== Sprache auswählen =====
+const _L = LANG === "ru" ? 1 : 0;
+const UNITS = RAW_UNITS.map(u => ({ title: u.title[_L], emoji: u.emoji, color: u.color,
+  lessons: u.lessons.map(l => l.dialog ? { t: l.t[_L], dialog: l.dialog }
+    : { t: l.t[_L], items: l.items.map(it => [it[0], it[1 + _L], it[3 + _L] || ""]) }) }));
+const DIALOGS = {};
+Object.entries(RAW_DIALOGS).forEach(([k, d]) => { DIALOGS[k] = { title: d.title[_L], icon: d.icon, extra: d.extra, who: d.who.map(w => w[_L]),
+  lines: d.lines.map(l => [l[0], l[1], l[2 + _L]]), qs: d.qs.map(q => [q[0][_L], q[1].map(o => o[_L])]) }; });
+const TIPS = RAW_TIPS.map(t => [t[0], t[1][_L], t[2][_L]]);
 
 // ===== Oberflächen-Texte / Тексты интерфейса =====
 const I18N = {
 de: {
-  key: "ahoy-english-v1", startBubble: "START",
+  key: "ahoy-english-v2", oldKey: "ahoy-english-v1", startBubble: "START",
   native: "🇩🇪 ",
-  tabs: ["Lernen", "Spickzettel", "Hören", "Profil"],
+  tabs: ["Lernen", "Karten", "Hören", "Spickzettel", "Profil"],
+  cardsT: "🃏 Lernkarten", cardsS: "Vorne steht das deutsche Wort. Sag es laut auf Englisch – dein iPhone hört zu.",
+  cardsSelf: "Vorne steht das deutsche Wort. Sag es laut auf Englisch, dreh die Karte um und schau, ob es stimmt.",
+  dueBtn: "Heute wiederholen", wordsBtn: "Wörter", phrasesBtn: "Sätze",
+  learnedT: n => `📚 Gelernte Vokabeln (${n})`, dotsHelp: "Die Punkte zeigen, wie gut ein Wort schon sitzt.",
+  noneLearned: "Noch keine Vokabeln gelernt – mach zuerst eine Lektion! 🙂",
+  cardBadge: "LERNKARTE", sayIt: "Wie sagt man das auf Englisch?", tapMic: "Tippe aufs Mikrofon und sprich das Wort laut.",
+  selfMode: "Sag es laut und dreh dann die Karte um.", speakBtn: "Sprechen", listening: "Ich höre zu …", heard: "Verstanden:",
+  dontKnow: "Weiß ich nicht", flip: "Karte umdrehen", knew: "✓ Gewusst", notKnew: "✗ Nochmal",
+  nothingHeard: "Nichts gehört – tipp nochmal aufs Mikrofon.", cardWrong: "Noch nicht ganz – die Karte kommt gleich nochmal.",
+  micDenied: "Mikrofon ist nicht erlaubt. Du kannst die Karten trotzdem umdrehen und selbst bewerten.", cardsDone: "Karten geschafft!",
   listenAria: "anhören",
   check: "Prüfen", cont: "Weiter", toQuestions: "Weiter zu den Fragen",
   praise: ["Super!", "Richtig!", "Klasse!", "Sehr gut!", "Perfekt!", "Weiter so!", "Toll gemacht!"],
@@ -968,6 +986,7 @@ de: {
   help: `<b>💡 Hilfe</b><br>
       • <b>Kein Ton?</b> Den Stumm-Schalter an der Seite vom iPhone prüfen und lauter machen.<br>
       • Tagesziel 2× = etwa 2 Lektionen ≈ 10 Minuten.<br>
+      • <b>Lernkarten:</b> Beim ersten Mal fragt das iPhone, ob die App das Mikrofon benutzen darf → „Erlauben“. Klappt es nicht: iPhone-Einstellungen → Allgemein → Tastaturen → „Diktierfunktion“ einschalten.<br>
       • Läuft auch ohne Internet (z. B. auf See), wenn die App einmal geöffnet war.<br>
       • Bessere Stimmen: iPhone-Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Englisch → z. B. „Daniel (Erweitert)“ laden.`,
   reset: "Fortschritt zurücksetzen", resetT: "Wirklich zurücksetzen?", resetS: "Alle Lektionen, XP und der Streak werden gelöscht.",
@@ -975,9 +994,19 @@ de: {
   weekdays: "SoMoDiMiDoFrSa",
 },
 ru: {
-  key: "ahoy-english-ru-v1", startBubble: "СТАРТ",
+  key: "ahoy-english-ru-v2", oldKey: "ahoy-english-ru-v1", startBubble: "СТАРТ",
   native: "",
-  tabs: ["Учиться", "Шпаргалка", "Слушать", "Профиль"],
+  tabs: ["Учиться", "Карточки", "Слушать", "Шпаргалка", "Профиль"],
+  cardsT: "🃏 Карточки", cardsS: "На карточке — слово по-русски. Скажите его вслух по-английски — iPhone слушает.",
+  cardsSelf: "На карточке — слово по-русски. Скажите его вслух по-английски, переверните карточку и проверьте себя.",
+  dueBtn: "Повторить сегодня", wordsBtn: "Слова", phrasesBtn: "Фразы",
+  learnedT: n => `📚 Изученные слова (${n})`, dotsHelp: "Точки показывают, насколько хорошо вы уже знаете слово.",
+  noneLearned: "Пока нет изученных слов — сначала пройдите урок! 🙂",
+  cardBadge: "КАРТОЧКА", sayIt: "Как это сказать по-английски?", tapMic: "Нажмите на микрофон и скажите слово вслух.",
+  selfMode: "Скажите вслух, потом переверните карточку.", speakBtn: "Говорить", listening: "Слушаю …", heard: "Услышано:",
+  dontKnow: "Не знаю", flip: "Перевернуть", knew: "✓ Знаю", notKnew: "✗ Ещё раз",
+  nothingHeard: "Ничего не слышно — нажмите на микрофон ещё раз.", cardWrong: "Пока не совсем — карточка скоро вернётся.",
+  micDenied: "Микрофон не разрешён. Можно переворачивать карточки и оценивать себя самой.", cardsDone: "Карточки пройдены!",
   listenAria: "прослушать",
   check: "Проверить", cont: "Дальше", toQuestions: "К вопросам",
   praise: ["Супер!", "Верно!", "Отлично!", "Очень хорошо!", "Идеально!", "Так держать!", "Молодец!"],
@@ -1017,6 +1046,7 @@ ru: {
   help: `<b>💡 Помощь</b><br>
       • <b>Нет звука?</b> Проверьте переключатель беззвучного режима сбоку на iPhone и прибавьте громкость.<br>
       • Цель дня 2× = примерно 2 урока ≈ 10 минут.<br>
+      • <b>Карточки:</b> в первый раз iPhone спросит, можно ли использовать микрофон → «Разрешить». Если не работает: Настройки iPhone → Основные → Клавиатуры → включить «Диктовку».<br>
       • Работает и без интернета (например, в море), если приложение уже хоть раз открывали.<br>
       • Голоса получше: Настройки iPhone → Универсальный доступ → Устный контент → Голоса → Английский → например, загрузить «Daniel (улучшенный)».`,
   reset: "Сбросить прогресс", resetT: "Точно сбросить?", resetS: "Все уроки, XP и серия будут удалены.",
@@ -1028,6 +1058,173 @@ const T = I18N[LANG];
 
 </script>
 <script>
+// ===== LERNKARTEN mit Spracherkennung =====
+const SRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+let C = null, REC = null, NOMIC = !SRec;
+
+// --- Gesprochenes mit der Lösung vergleichen (tolerant: Zahlen, Kurzformen, ähnlich klingende Wörter)
+const NUMW = { 0: "zero", 1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 9: "nine", 10: "ten",
+  11: "eleven", 12: "twelve", 15: "fifteen", 20: "twenty", 25: "twenty five", 30: "thirty", 40: "forty", 50: "fifty", 100: "hundred" };
+const CONTR = { "i'm": "i am", "it's": "it is", "that's": "that is", "what's": "what is", "don't": "do not", "doesn't": "does not",
+  "you're": "you are", "i'd": "i would", "i'll": "i will", "we're": "we are", "o'clock": "oclock", "let's": "let us", "can't": "cannot" };
+const HOMO = { four: ["for", "fore"], two: ["to", "too"], eight: ["ate"], right: ["write", "rite"], here: ["hear"], there: ["their", "they're", "they are"],
+  one: ["won"], sun: ["son"], tea: ["t", "tee"], pier: ["peer"], deck: ["dec"], night: ["knight"], hour: ["our"], meat: ["meet"], bill: ["build"],
+  cash: ["cache"], seasick: ["sea sick"], sunburn: ["sun burn"], sunscreen: ["sun screen"], chopsticks: ["chop sticks"] };
+function canon(s) {
+  s = " " + s.toLowerCase().replace(/[’‘`]/g, "'").replace(/\$\s?(\d+)/g, "$1 dollars").replace(/p\.\s?m\.?/g, "pm").replace(/a\.\s?m\.?/g, "am") + " ";
+  s = s.replace(/-/g, " ").replace(/[.,!?¿¡"“”„…:;()]/g, " ");
+  s = s.replace(/\b(\d+)\b/g, (m, d) => NUMW[+d] || m).replace(/\b(a|one) hundred\b/g, "hundred");
+  s = s.split(/\s+/).map(w => CONTR[w] || w).join(" ");
+  return s.replace(/\s+/g, " ").trim();
+}
+function lev(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+function speechMatch(alts, target) {
+  const t = canon(target), tw = t.split(" ");
+  const vars = [t, ...(HOMO[t] || [])];
+  return alts.some(a => {
+    const c = canon(a);
+    if (vars.some(v => c === v || (" " + c + " ").includes(" " + v + " "))) return true;
+    const sim = 1 - lev(c, t) / Math.max(c.length, t.length, 1);
+    if (sim >= 0.85) return true;
+    if (tw.length >= 3) { const cw = new Set(c.split(" ")); return tw.filter(w => cw.has(w)).length / tw.length >= 0.8; }
+    return false;
+  });
+}
+
+// --- Spracherkennung einmal starten
+function listenOnce(onRes, onErr) {
+  let fin = false;
+  try {
+    const r = new SRec(); REC = r;
+    r.lang = "en-US"; r.interimResults = false; r.maxAlternatives = 5; r.continuous = false;
+    r.onresult = e => { if (fin) return; fin = true; onRes([...e.results[0]].map(x => x.transcript)); };
+    r.onerror = e => { if (fin) return; fin = true; onErr(e.error || "error"); };
+    r.onend = () => { if (fin) return; fin = true; onErr("no-speech"); };
+    r.start();
+  } catch (e) { if (!fin) { fin = true; onErr("not-allowed"); } }
+}
+function stopRec() { try { if (REC) REC.abort(); } catch (e) {} REC = null; }
+
+// --- Stapel
+function cardPool(kind) {
+  const l = learnedItems();
+  if (kind === "due") return l.filter(isDue);
+  if (kind === "words") return l.filter(it => it.vocab);
+  return l.filter(it => !it.vocab);
+}
+function startCards(kind) {
+  const pool = cardPool(kind).map(it => ({ it, w: reviewWeight(it) })).sort((a, b) => b.w - a.w).slice(0, 10).map(x => ({ it: x.it, tries: 0 }));
+  if (!pool.length) return;
+  R = null;
+  C = { q: pool, total: pool.length, done: 0, right: 0, wrong: 0 };
+  $("#lesson").classList.remove("hidden");
+  $("#lesson .close").onclick = () => { stopRec(); endCards(); };
+  nextCard();
+}
+function cardBar() { $("#lesson .pbar>div").style.width = Math.max(4, 100 * C.done / C.total) + "%"; }
+function nextCard() {
+  stopSpeak(); stopRec(); cardBar();
+  if (!C.q.length) return cardsFinish();
+  const it = C.q[0].it;
+  LB().innerHTML = `<span class="badge">${T.cardBadge}</span>
+    <div class="fc" id="fc"><small>${T.sayIt}</small><div class="fc-de">${esc(it.de)}</div>
+      <div class="fc-en hidden" id="fcen"><div class="fc-line"></div><b>${esc(it.en)}</b> ${spk(it.en)}</div></div>
+    <div class="heard" id="heard">${NOMIC ? T.selfMode : T.tapMic}</div>`;
+  cardFoot();
+}
+function cardFoot() {
+  const f = LF(); f.className = "lfoot";
+  if (NOMIC) {
+    f.innerHTML = `<div class="inner"><button class="btn" id="flip">${T.flip}</button></div>`;
+    $("#flip").onclick = () => {
+      reveal(); const it = C.q[0].it; speak(it.en);
+      f.innerHTML = `<div class="inner" style="display:flex;gap:10px"><button class="btn bad" id="no">${T.notKnew}</button><button class="btn ok" id="yes">${T.knew}</button></div>`;
+      $("#yes").onclick = () => cardResult(true, null, true);
+      $("#no").onclick = () => cardResult(false, null, true);
+    };
+    return;
+  }
+  f.innerHTML = `<div class="inner"><button class="btn mic" id="mic">🎤 ${T.speakBtn}</button>
+    <button class="btn ghost small" id="idk" style="margin-top:10px">${T.dontKnow}</button></div>`;
+  $("#idk").onclick = () => cardResult(false, null);
+  $("#mic").onclick = () => {
+    stopSpeak();
+    const m = $("#mic"); m.classList.add("on"); m.innerHTML = "👂 " + T.listening; m.disabled = true;
+    $("#heard").textContent = T.listening;
+    listenOnce(alts => cardResult(speechMatch(alts, C.q[0].it.en), alts[0]), err => {
+      if (err === "not-allowed" || err === "service-not-allowed" || err === "audio-capture") {
+        NOMIC = true; $("#heard").innerHTML = T.micDenied; cardFoot();
+      } else { $("#heard").textContent = T.nothingHeard; cardFoot(); }
+    });
+  };
+}
+function reveal() { const e = $("#fcen"); if (e) e.classList.remove("hidden"); }
+function cardResult(ok, heard, self) {
+  stopRec();
+  const card = C.q.shift(), it = card.it;
+  const fc = $("#fc"); fc.classList.add(ok ? "good" : "bad"); reveal();
+  if (heard != null) $("#heard").innerHTML = `${T.heard} <i>„${esc(heard)}“</i>`;
+  beep(ok);
+  if (ok) {
+    C.done++; C.right++;
+    if (card.tries === 0) { srsHit(it.id, true); if (S.wrong[it.id]) { S.wrong[it.id]--; if (!S.wrong[it.id]) delete S.wrong[it.id]; } }
+    save(); cardBar();
+    if (!self) speak(it.en);
+    const f = LF(); f.className = "lfoot ok";
+    f.innerHTML = `<div class="inner"><div class="fb-title">✅ ${pick(T.praise)}</div><button class="btn ok" id="go">${T.cont}</button></div>`;
+    const t = setTimeout(nextCard, self ? 700 : 1600);
+    $("#go").onclick = () => { clearTimeout(t); nextCard(); };
+  } else {
+    C.wrong++; card.tries++;
+    srsHit(it.id, false); S.wrong[it.id] = (S.wrong[it.id] || 0) + 1; save();
+    if (card.tries < 3) C.q.push(card); else { C.done++; }   // nach 3 Versuchen erstmal raus
+    cardBar();
+    setTimeout(() => speak(it.en), 300);
+    const f = LF(); f.className = "lfoot bad";
+    f.innerHTML = `<div class="inner"><div class="fb-title">❌ ${T.cardWrong}</div><div class="fb-text">${T.correctIs}<br><b>${esc(it.en)}</b></div>
+      <button class="btn bad" id="go">${T.cont}</button></div>`;
+    $("#go").onclick = nextCard;
+  }
+}
+function cardsFinish() {
+  addXP(5);
+  LB().innerHTML = `<div class="done-screen"><div class="big">🃏</div><h2>${T.cardsDone}</h2>
+    <div class="res"><div style="border-color:var(--gold)"><small style="background:var(--gold)">${T.resXP}</small><b>+5</b></div>
+    <div style="border-color:var(--ok)"><small style="background:var(--ok)">${T.resRight}</small><b>${C.right}/${C.total}</b></div>
+    <div style="border-color:#ea580c"><small style="background:#ea580c">${T.resStreak}</small><b>🔥 ${streakNow()}</b></div></div></div>`;
+  const f = LF(); f.className = "lfoot";
+  f.innerHTML = `<div class="inner"><button class="btn" id="chk">${T.cont}</button></div>`;
+  $("#chk").onclick = endCards;
+}
+function endCards() { stopSpeak(); stopRec(); C = null; $("#lesson").classList.add("hidden"); render(); }
+
+// --- Ansicht „Karten“
+const dots = it => { const l = (srsOf(it.id) || [0])[0]; return `<span class="dots">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= l ? "on" : ""}"></i>`).join("")}</span>`; };
+function viewCards() {
+  const l = learnedItems(), due = dueItems().length;
+  if (!l.length) return `<h1>${T.cardsT}</h1><div class="card" style="text-align:center">${T.noneLearned}</div>`;
+  const w = cardPool("words").length, ph = cardPool("phrases").length;
+  let html = `<h1>${T.cardsT}</h1><p class="sub">${NOMIC ? T.cardsSelf : T.cardsS}</p>
+    <button class="btn" data-k="due" ${due ? "" : "disabled"} style="margin-bottom:10px">🔁 ${T.dueBtn} (${due})</button>
+    <div style="display:flex;gap:10px;margin-bottom:6px">
+      <button class="btn ghost small" data-k="words" ${w ? "" : "disabled"}>🔤 ${T.wordsBtn}</button>
+      <button class="btn ghost small" data-k="phrases" ${ph ? "" : "disabled"}>💬 ${T.phrasesBtn}</button></div>
+    <h2>${T.learnedT(l.length)}</h2><p class="sub" style="font-size:14px;margin-top:-6px">${T.dotsHelp}</p>`;
+  UNITS.forEach((u, ui) => {
+    const its = l.filter(it => it.u === ui); if (!its.length) return;
+    html += `<details class="pb-unit"${ui === LESSONS[Math.max(0, currentIdx() - 1)]?.u ? " open" : ""}><summary><span style="font-size:24px">${u.emoji}</span> ${esc(u.title)} <small class="sub" style="margin-left:4px">(${its.length})</small></summary>
+      ${its.map(it => `<div class="pb-row"><div class="t"><b>${esc(it.en)}</b><span>${esc(it.de)}</span>${dots(it)}</div>${spk(it.en)}</div>`).join("")}</details>`;
+  });
+  return html;
+}
+function bindCards(root) { $$("[data-k]", root).forEach(b => b.onclick = () => startCards(b.dataset.k)); }
+
 // ===== Ahoy! Englisch – App-Logik =====
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -1046,7 +1243,7 @@ const LESSONS = [], ITEMS = {};
 UNITS.forEach((u, ui) => u.lessons.forEach((l, li) => {
   const key = `${ui}-${li}`;
   const items = (l.items || []).map((it, ii) => {
-    const o = { id: `${key}-${ii}`, en: it[0], de: it[1], hint: it[2] || "", u: ui, phrase: it[0].split(" ").length >= 3 };
+    const o = { id: `${key}-${ii}`, en: it[0], de: it[1], hint: it[2] || "", u: ui, phrase: it[0].split(" ").length >= 3, vocab: !/[.!?]$/.test(it[0]) };
     ITEMS[o.id] = o; return o;
   });
   LESSONS.push({ key, u: ui, l: li, title: l.t, items, dialog: l.dialog, idx: LESSONS.length });
@@ -1060,10 +1257,35 @@ const DEF = { done: {}, xp: 0, streak: 0, last: "", days: {}, wrong: {}, install
 let S = load();
 if (!S.settings.departure) { S.settings.departure = "2027-02-02"; }
 function load() {
+  try { if (!localStorage.getItem(KEY) && localStorage.getItem(T.oldKey)) { const o = JSON.parse(localStorage.getItem(T.oldKey));
+    localStorage.setItem(KEY, JSON.stringify({ settings: o.settings || {}, installHidden: !!o.installHidden })); } } catch (e) {}
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) return { ...JSON.parse(JSON.stringify(DEF)), ...s, settings: { ...DEF.settings, ...(s.settings || {}) } }; } catch (e) {}
   return JSON.parse(JSON.stringify(DEF));
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+// ---------- Wiederholung (Lernkarten-Prinzip) ----------
+// Jedes Wort hat eine Stufe 0–6. Richtig → Stufe hoch, nächste Wiederholung später. Falsch → Stufe 0, bald wieder.
+const IV = [0, 1, 2, 4, 7, 12, 20];
+const dayNum = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
+const srsOf = id => (S.srs || {})[id];
+function srsHit(id, ok) {
+  S.srs = S.srs || {};
+  const c = S.srs[id] || [0, 0];
+  const lvl = ok ? Math.min(c[0] + 1, IV.length - 1) : 0;
+  S.srs[id] = [lvl, dayNum() + (ok ? IV[lvl] : 0)];
+}
+const learnedItems = () => LESSONS.filter(L => S.done[L.key]).flatMap(L => L.items);
+const isDue = it => { const c = srsOf(it.id); return !c || c[1] <= dayNum(); };
+const dueItems = () => learnedItems().filter(isDue);
+function reviewWeight(it) { const c = srsOf(it.id) || [0, 0]; return (isDue(it) ? 8 : 0) + (6 - c[0]) + 3 * (S.wrong[it.id] || 0) + Math.random() * 4; }
+function pickReview(n, excl) {
+  const ex = new Set(excl);
+  return learnedItems().filter(it => !ex.has(it.id)).map(it => ({ it, w: reviewWeight(it) }))
+    .sort((a, b) => b.w - a.w).slice(0, n).map(x => x.it);
+}
+// leichte Wiederholungs-Übung (Wiedererkennen)
+const easyEx = it => withItem(it.vocab && !it.phrase ? pick([{ t: "mc", dir: "en2de" }, { t: "mc", dir: "de2en" }, { t: "listen" }]) : pick([{ t: "mc", dir: "en2de" }, { t: "listen" }]), it);
 
 const pad = n => String(n).padStart(2, "0");
 const dstr = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -1173,8 +1395,9 @@ function distract(item, field, n) {
   }
   return out;
 }
-function ex1(it) { return it.phrase ? pick([{ t: "mc", dir: "en2de" }, { t: "listen" }]) : pick([{ t: "mc", dir: "en2de" }, { t: "listen" }, { t: "mc", dir: "de2en" }]); }
-function ex2(it) { return it.phrase ? pick([{ t: "build" }, { t: "build" }, { t: "lbuild" }, { t: "gap" }]) : pick([{ t: "mc", dir: "de2en" }, { t: "listen" }]); }
+const longS = it => words(it.en).length > 6;
+function ex1(it) { return it.phrase ? pick([{ t: "mc", dir: "en2de" }, { t: "mc", dir: "en2de" }, { t: "listen" }]) : pick([{ t: "mc", dir: "en2de" }, { t: "listen" }, { t: "mc", dir: "de2en" }]); }
+function ex2(it) { return it.phrase ? (longS(it) ? pick([{ t: "build" }, { t: "gap" }, { t: "mc", dir: "de2en" }]) : pick([{ t: "build" }, { t: "build" }, { t: "lbuild" }, { t: "gap" }])) : pick([{ t: "mc", dir: "de2en" }, { t: "listen" }]); }
 const withItem = (e, it) => ({ ...e, item: it });
 
 function genLesson(L) {
@@ -1186,22 +1409,25 @@ function genLesson(L) {
   });
   const m = shuffle(items.filter(x => short(x.de).length <= 30)).slice(0, 5);
   if (m.length >= 3) seq.push({ t: "match", items: m });
-  const r2 = shuffle(items).sort((a, b) => b.phrase - a.phrase).slice(0, 5);
-  shuffle(r2).forEach(it => seq.push(withItem(ex2(it), it)));
+  const r2 = shuffle(items).sort((a, b) => b.phrase - a.phrase).slice(0, 5).map(it => withItem(ex2(it), it));
+  const rev = pickReview(3, items.map(x => x.id)).map(easyEx);
+  seq.push(...shuffle([...r2, ...rev]));
   return seq;
 }
 function genDialogLesson(L) {
   const D = DIALOGS[L.dialog], seq = [{ t: "dialog", d: L.dialog }];
   D.qs.forEach((_, qi) => seq.push({ t: "dq", d: L.dialog, qi }));
-  shuffle(unitItems(L.u)).slice(0, 6).forEach(it => seq.push(withItem(it.phrase ? pick([{ t: "build" }, { t: "lbuild" }, { t: "listen" }]) : pick([{ t: "mc", dir: "de2en" }, { t: "listen" }]), it)));
+  const own = shuffle(unitItems(L.u)).slice(0, 4).map(it => withItem(it.phrase ? pick([{ t: "build" }, { t: "listen" }, { t: "mc", dir: "en2de" }]) : pick([{ t: "mc", dir: "de2en" }, { t: "listen" }]), it));
+  const rev = pickReview(2, unitItems(L.u).map(x => x.id)).map(easyEx);
+  seq.push(...shuffle([...own, ...rev]));
   return seq;
 }
 function genPractice() {
-  const learned = LESSONS.filter(L => S.done[L.key]).flatMap(L => L.items);
+  const learned = learnedItems();
   if (!learned.length) return null;
-  const top = learned.map(it => ({ it, w: 1 + 3 * (S.wrong[it.id] || 0) + Math.random() * 2.5 }))
+  const top = learned.map(it => ({ it, w: reviewWeight(it) }))
     .sort((a, b) => b.w - a.w).slice(0, 10).map(x => x.it);
-  const seq = top.map(it => withItem(it.phrase ? pick([{ t: "build" }, { t: "lbuild" }, { t: "gap" }, { t: "listen" }]) : pick([{ t: "mc", dir: "de2en" }, { t: "listen" }, { t: "mc", dir: "en2de" }]), it));
+  const seq = top.map(it => withItem(it.phrase ? pick(longS(it) ? [{ t: "build" }, { t: "gap" }, { t: "listen" }] : [{ t: "build" }, { t: "lbuild" }, { t: "gap" }, { t: "listen" }]) : pick([{ t: "mc", dir: "de2en" }, { t: "listen" }, { t: "mc", dir: "en2de" }]), it));
   const m = shuffle(top.filter(x => short(x.de).length <= 30)).slice(0, 5);
   if (m.length >= 3) seq.splice(4, 0, { t: "match", items: m });
   return seq;
@@ -1212,7 +1438,7 @@ let R = null;
 const LB = () => $("#lesson .lbody"), LF = () => $("#lesson .lfoot");
 
 function startRun(seq, meta) {
-  R = { seq: [...seq], meta, solved: 0, right: 0, wrong: 0, cur: null, check: null };
+  R = { seq: [...seq], meta, solved: 0, right: 0, wrong: 0, cur: null, check: null, res: {} };
   const el = $("#lesson"); el.classList.remove("hidden");
   $("#lesson .close").onclick = askQuit;
   next();
@@ -1244,6 +1470,7 @@ const PRAISE = T.praise;
 function doCheck() {
   const res = R.check(); if (!res) return;
   const it = R.cur.item;
+  if (it) R.res[it.id] = (R.res[it.id] !== false) && res.ok;
   if (res.ok) {
     R.solved++; R.right++;
     if (it && R.meta.practice && S.wrong[it.id]) { S.wrong[it.id]--; if (!S.wrong[it.id]) delete S.wrong[it.id]; }
@@ -1267,7 +1494,7 @@ const RENDER = {
     LB().innerHTML = `<div class="intro"><span class="badge">${T.badgeNew}</span>
       <div class="listen-row" style="margin:14px 0 6px">${spk(it.en).replace('class="spk"', 'class="spk huge"')}${spk(it.en, 1)}</div>
       <div class="en">${esc(it.en)}</div><div class="de">${esc(it.de)}</div>
-      ${it.hint ? `<div class="hint">💡 ${esc(it.hint)}</div>` : ""}</div>`;
+      ${glossHTML(it)}${it.hint ? `<div class="hint">💡 ${esc(it.hint)}</div>` : ""}</div>`;
     speak(it.en); footNext();
   },
   mc({ item: it, dir }) {
@@ -1332,7 +1559,7 @@ const RENDER = {
           a.classList.remove("sel"); c.classList.remove("sel"); a.classList.add("gone"); c.classList.add("gone"); left--;
           if (!left) { R.check = () => ({ ok: true, extra: errs ? T.matchErrs(errs) : T.allPairs }); R.cur.item = null; doCheck(); }
         } else {
-          errs++; S.wrong[a.dataset.id] = (S.wrong[a.dataset.id] || 0) + 1; save(); beep(false);
+          errs++; R.res[a.dataset.id] = false; S.wrong[a.dataset.id] = (S.wrong[a.dataset.id] || 0) + 1; save(); beep(false);
           [a, c].forEach(x => { x.classList.remove("sel"); x.classList.add("err"); setTimeout(() => x.classList.remove("err"), 350); });
         }
       }
@@ -1366,6 +1593,17 @@ const RENDER = {
     R.check = () => { markChoices(right, sel); return { ok: sel === right, correct: right }; };
   },
 };
+// Wort-Hilfe: bekannte Wörter im Satz anzeigen (z. B. „fork = Gabel“)
+function glossHTML(it) {
+  if (!it.phrase && it.vocab) return "";
+  const n = " " + norm(it.en) + " ";
+  const hits = Object.values(ITEMS).filter(x => x.vocab && x.id !== it.id && n.includes(" " + norm(x.en) + " "))
+    .sort((a, b) => b.en.length - a.en.length);
+  const out = [];
+  hits.forEach(h => { if (!out.some(o => norm(o.en).includes(norm(h.en)))) out.push(h); });
+  if (!out.length) return "";
+  return `<div class="gloss">${out.slice(0, 4).map(x => `<span><b>${esc(x.en)}</b> = ${esc(short(x.de))}</span>`).join("")}</div>`;
+}
 function markChoices(right, sel) {
   $$(".choice", LB()).forEach(b => { if (b.textContent === right) b.classList.add("right"); else if (b.textContent === sel) b.classList.add("wrong"); b.classList.remove("sel"); });
 }
@@ -1377,7 +1615,7 @@ function buildEx(ex, listen) {
   const it = ex.item, target = words(it.en).map(tcase);
   const ownWords = new Set(target.map(w => w.toLowerCase()));
   const extra = shuffle([...new Set(unitItems(it.u).filter(x => x.id !== it.id).flatMap(x => words(x.en)).map(w => PROPER.test(w) ? w : w.toLowerCase()))]
-    .filter(w => !ownWords.has(w.toLowerCase()))).slice(0, Math.min(4, 2 + Math.floor(target.length / 4)));
+    .filter(w => !ownWords.has(w.toLowerCase()))).slice(0, target.length <= 3 ? 1 : 2);
   const tiles = shuffle([...target, ...extra]);
   LB().innerHTML = `<div class="qtitle">${listen ? T.qTypeHeard : T.qTranslate}</div>
     ${listen ? `<div class="listen-row" style="margin:6px 0 16px">${spk(it.en).replace('class="spk"', 'class="spk huge"')}${spk(it.en, 1)}</div>`
@@ -1413,6 +1651,7 @@ function finish() {
   const before = xpToday(), goal = S.settings.goal;
   const xp = 10 + (R.wrong === 0 && !R.meta.practice ? 5 : 0);
   if (R.meta.lesson) S.done[R.meta.lesson] = true;
+  Object.entries(R.res).forEach(([id, ok]) => srsHit(id, ok));
   addXP(xp);
   const acc = Math.round(100 * R.right / Math.max(1, R.right + R.wrong));
   const goalNow = before < goal && xpToday() >= goal;
@@ -1598,18 +1837,20 @@ function bindMe(root) {
   });
 }
 
-const VIEWS = { home: [viewHome, bindHome], book: [viewBook, bindBook], listen: [viewListen, bindListen], me: [viewMe, bindMe] };
+const VIEWS = { home: [viewHome, bindHome], cards: [viewCards, bindCards], book: [viewBook, bindBook], listen: [viewListen, bindListen], me: [viewMe, bindMe] };
 function render() {
   const root = $("#view"); const [v, b] = VIEWS[VIEW];
   root.innerHTML = v(); b(root);
   $$(".tab").forEach(t => t.classList.toggle("on", t.dataset.v === VIEW));
+  const due = dueItems().length, tb = $(".tab[data-v=cards] .tbadge");
+  if (tb) { tb.textContent = due; tb.classList.toggle("hidden", !due); }
 }
 $$(".tab").forEach(t => t.onclick = () => {
   stopSpeak();
   if (VIEW === t.dataset.v && t.dataset.v === "listen") LISTEN_OPEN = null;
   VIEW = t.dataset.v; render(); window.scrollTo(0, 0);
 });
-$$(".tab").forEach((t, i) => { const ic = t.querySelector(".ic").outerHTML; t.innerHTML = ic + T.tabs[i]; });
+$$(".tab").forEach((t, i) => { const ic = t.querySelector(".ic").outerHTML; t.innerHTML = ic + T.tabs[i] + (t.dataset.v === "cards" ? '<span class="tbadge hidden"></span>' : ""); });
 render();
 
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
