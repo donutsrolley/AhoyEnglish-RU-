@@ -1099,18 +1099,33 @@ function voiceList() {
   return i > 0 ? [VOICES[i], ...VOICES.filter((_, j) => j !== i)] : VOICES;
 }
 function sayText(t) { return t.replace(/…/g, "").replace(/\bam\b/g, "a.m.").replace(/\bpm\b/g, "p.m."); }
+// Langsam: Satz in kleine Stücke teilen (iPhone ignoriert das Tempo oft) + Tempo drosseln
+function chunks(text, n) {
+  const parts = text.match(/[^,.!?;:]+[,.!?;:]*/g) || [text];
+  const out = [];
+  parts.forEach(p => { const w = p.trim().split(/\s+/).filter(Boolean);
+    for (let i = 0; i < w.length; i += n) out.push(w.slice(i, i + n).join(" ")); });
+  return out.length ? out : [text];
+}
 function speak(text, o = {}) {
   if (!HAS_TTS || !text) return;
   if (!o.queue) speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(sayText(text));
+  const turtle = !!o.slow, slowSet = S.settings.slow;
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const rate = turtle ? (ios ? 0.35 : 0.55) : slowSet ? (ios ? 0.5 : 0.7) : 0.92;
+  const t = sayText(text);
+  const pieces = turtle ? chunks(t, 2) : slowSet ? chunks(t, 4) : [t];
   const list = voiceList(); const n = o.voice || 0;
   const v = list.length ? list[n % list.length] : null;
-  if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "en-GB";
-  if (n > 0 && list.length < 2) u.pitch = 1.25;
-  u.rate = o.slow ? 0.6 : (S.settings.slow ? 0.75 : 0.92);
-  if (o.onstart) u.onstart = o.onstart;
-  if (o.onend) u.onend = o.onend;
-  speechSynthesis.speak(u);
+  pieces.forEach((piece, i) => {
+    const u = new SpeechSynthesisUtterance(piece);
+    if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "en-GB";
+    if (n > 0 && list.length < 2) u.pitch = 1.25;
+    u.rate = rate;
+    if (i === 0 && o.onstart) u.onstart = o.onstart;
+    if (i === pieces.length - 1 && o.onend) u.onend = o.onend;
+    speechSynthesis.speak(u);
+  });
 }
 function stopSpeak() { if (HAS_TTS) speechSynthesis.cancel(); }
 function playDialog(id, slow, box) {
