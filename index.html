@@ -144,7 +144,7 @@ h2{font-size:21px;margin:18px 0 10px}
 
 /* Paare */
 .pairs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.pair{padding:14px 8px;border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;background:#fff;font-size:17px;font-weight:600;min-height:62px}
+.pair{padding:10px 8px;border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;background:#fff;font-size:16px;font-weight:600;min-height:52px;line-height:1.25}
 .pair.sel{border-color:#84c5f4;background:#e8f4fd;color:var(--sea-d)}
 .pair.gone{opacity:.35;pointer-events:none;border-color:#86efac;background:var(--ok-bg)}
 .pair.err{animation:shake .3s;border-color:#fca5a5;background:var(--bad-bg)}
@@ -273,27 +273,27 @@ const RAW_UNITS = [
   { t: ["Wichtige Wörter", "Важные слова"], items: [
     ["please", "bitte", "пожалуйста"],
     ["thank you", "danke", "спасибо"],
-    ["sorry", "Entschuldigung / Tut mir leid", "извините / простите", "„Sorry“ sagt man, wenn man etwas falsch gemacht hat.", "«Sorry» говорят, когда что-то сделали не так."],
-    ["excuse me", "Entschuldigung (zum Ansprechen)", "извините (чтобы обратиться)", "„Excuse me“ sagt man, um jemanden anzusprechen oder vorbeizugehen.", "«Excuse me» говорят, чтобы обратиться к кому-то или пройти мимо."],
+    ["sorry", "Tut mir leid / Entschuldigung", "простите / мне жаль", "„Sorry“ sagt man, wenn man etwas falsch gemacht hat.", "«Sorry» говорят, когда что-то сделали не так."],
+    ["excuse me", "Entschuldigen Sie (zum Ansprechen)", "извините (чтобы обратиться)", "„Excuse me“ sagt man, um jemanden anzusprechen oder vorbeizugehen.", "«Excuse me» говорят, чтобы обратиться к кому-то или пройти мимо."],
     ["help", "Hilfe / helfen", "помощь / помогать"],
     ["slowly", "langsam", "медленно"],
   ]},
   { t: ["Danke & bitte", "Спасибо и пожалуйста"], items: [
     ["Thank you very much!", "Vielen Dank!", "Большое спасибо!"],
-    ["You're welcome.", "Gern geschehen.", "Пожалуйста. (в ответ на спасибо)"],
+    ["You're welcome.", "Gern geschehen.", "Не за что."],
     ["No problem.", "Kein Problem.", "Без проблем."],
     ["Here you are.", "Bitte schön. (beim Geben)", "Вот, пожалуйста. (когда что-то даёте)"],
     ["Can you help me?", "Können Sie mir helfen?", "Вы можете мне помочь?"],
   ]},
   { t: ["Nicht verstanden?", "Не поняли?"], items: [
     ["I don't understand.", "Ich verstehe nicht.", "Я не понимаю."],
-    ["Slowly, please.", "Langsam, bitte.", "Медленнее, пожалуйста.", "Der wichtigste Satz der Reise! 😉", "Самая важная фраза поездки! 😉"],
+    ["Slowly, please.", "Langsam, bitte.", "Медленно, пожалуйста.", "Der wichtigste Satz der Reise! 😉", "Самая важная фраза поездки! 😉"],
     ["Can you repeat that?", "Können Sie das wiederholen?", "Можете повторить?"],
     ["I speak a little English.", "Ich spreche ein bisschen Englisch.", "Я немного говорю по-английски."],
     ["What does this mean?", "Was bedeutet das?", "Что это значит?"],
   ]},
   { t: ["Ja & nein", "Да и нет"], items: [
-    ["Yes, please.", "Ja, gerne.", "Да, пожалуйста."],
+    ["Yes, please.", "Ja, bitte. / Ja, gerne.", "Да, пожалуйста."],
     ["No, thank you.", "Nein, danke.", "Нет, спасибо."],
     ["maybe", "vielleicht", "может быть"],
     ["Of course!", "Natürlich!", "Конечно!"],
@@ -320,7 +320,7 @@ const RAW_UNITS = [
     ["money", "Geld", "деньги"],
     ["price", "Preis", "цена"],
     ["cash", "Bargeld", "наличные"],
-    ["card", "Karte", "карта"],
+    ["card", "Karte (zum Bezahlen)", "карта (для оплаты)"],
     ["change", "Wechselgeld", "сдача"],
   ]},
   { t: ["Was kostet das?", "Сколько стоит?"], items: [
@@ -342,11 +342,11 @@ const RAW_UNITS = [
     ["tomorrow", "morgen", "завтра"],
   ]},
   { t: ["Tageszeiten", "Время суток"], items: [
-    ["morning", "Morgen / Vormittag", "утро"],
+    ["morning", "Vormittag / der Morgen", "утро"],
     ["afternoon", "Nachmittag", "день (после обеда)"],
     ["evening", "Abend", "вечер"],
     ["night", "Nacht", "ночь"],
-    ["late", "spät", "поздно"],
+    ["noon", "Mittag (12 Uhr)", "полдень (12 часов)"],
   ]},
   { t: ["Wie spät ist es?", "Который час?"], items: [
     ["What time is it?", "Wie spät ist es?", "Который час?"],
@@ -356,11 +356,12 @@ const RAW_UNITS = [
     ["It's half past nine.", "Es ist halb zehn. (9:30)", "Сейчас половина десятого. (9:30)", "Vorsicht: „half past nine“ = 9:30. Englisch zählt von der Stunde davor!", "«half past nine» = 9:30. В английском считают от прошедшего часа!"],
   ]},
   { t: ["Pünktlich sein", "Не опоздать"], items: [
+    ["late", "spät", "поздно"],
     ["all aboard time", "Zeit, zu der man wieder an Bord sein muss", "время, когда надо вернуться на борт", "Super wichtig auf der Kreuzfahrt! Wer zu spät kommt, verpasst das Schiff.", "Очень важно в круизе! Кто опоздает — пропустит корабль."],
     ["I'm late!", "Ich bin spät dran!", "Я опаздываю!"],
     ["When does it open?", "Wann öffnet es?", "Когда открывается?"],
     ["When does it close?", "Wann schließt es?", "Когда закрывается?"],
-    ["Don't be late!", "Komm nicht zu spät!", "Не опаздывайте!"],
+    ["Don't be late!", "Kommen Sie nicht zu spät!", "Не опаздывайте!"],
   ]},
   { t: ["Gespräch", "Диалог"], dialog: "time" },
 ]},
@@ -513,7 +514,7 @@ const RAW_UNITS = [
     ["toilet", "Toilette", "туалет"],
     ["MRT station", "U-Bahn-Station (MRT)", "станция метро (MRT)", "MRT = die U-Bahn in Singapur.", "MRT — это метро в Сингапуре."],
     ["bus stop", "Bushaltestelle", "автобусная остановка"],
-    ["map", "Karte / Stadtplan", "карта"],
+    ["map", "Stadtplan / Landkarte", "карта города"],
     ["taxi", "Taxi", "такси"],
   ]},
   { t: ["Fragen", "Вопросы"], items: [
@@ -564,7 +565,7 @@ const RAW_UNITS = [
     ["Please stop here.", "Bitte halten Sie hier.", "Остановите здесь, пожалуйста.", "Praktisch im Taxi!", "Удобно в такси!"],
   ]},
   { t: ["Wetter", "Погода"], items: [
-    ["hot", "heiß", "жарко"],
+    ["hot", "heiß", "жаркий / жарко"],
     ["sun", "Sonne", "солнце"],
     ["rain", "Regen", "дождь"],
     ["It's very hot!", "Es ist sehr heiß!", "Очень жарко!"],
@@ -575,7 +576,7 @@ const RAW_UNITS = [
     ["queue", "Warteschlange", "очередь", "Lange Schlange = meistens besonders lecker!", "Длинная очередь — значит, особенно вкусно!"],
     ["Is this seat free?", "Ist dieser Platz frei?", "Это место свободно?"],
     ["To take away, please.", "Zum Mitnehmen, bitte.", "С собой, пожалуйста."],
-    ["To eat here.", "Zum Hieressen.", "Здесь. (поем на месте)"],
+    ["To eat here.", "Zum Hieressen.", "Поем здесь."],
   ]},
   { t: ["Gespräch", "Диалог"], dialog: "tour" },
 ]},
@@ -612,7 +613,7 @@ const RAW_UNITS = [
   ]},
   { t: ["Apotheke: Sätze", "Аптека: фразы"], items: [
     ["I have a headache.", "Ich habe Kopfschmerzen.", "У меня болит голова."],
-    ["I feel seasick.", "Mir ist seekrank / übel.", "Меня укачало."],
+    ["I feel seasick.", "Ich bin seekrank.", "Меня укачало."],
     ["I need a plaster.", "Ich brauche ein Pflaster.", "Мне нужен пластырь."],
     ["How often?", "Wie oft?", "Как часто?"],
     ["Twice a day.", "Zweimal am Tag.", "Два раза в день."],
@@ -637,7 +638,7 @@ const RAW_UNITS = [
   ]},
   { t: ["Plaudern", "Болтаем"], items: [
     ["Is this your first cruise?", "Ist das Ihre erste Kreuzfahrt?", "Это ваш первый круиз?"],
-    ["Yes, it is.", "Ja.", "Да."],
+    ["Yes, it is.", "Ja, ist es.", "Да."],
     ["It's beautiful!", "Es ist wunderschön!", "Очень красиво!"],
     ["Have a nice day!", "Einen schönen Tag!", "Хорошего дня!"],
     ["You too!", "Ihnen auch!", "И вам тоже!"],
@@ -696,7 +697,7 @@ const RAW_UNITS = [
     ["street art", "Straßenkunst / Wandbilder", "уличные рисунки", "In Penang (George Town) gibt es viele bekannte Wandbilder.", "В Пенанге (Джорджтаун) много известных рисунков на стенах."],
     ["city centre", "Innenstadt", "центр города"],
     ["Can we walk there?", "Können wir dorthin laufen?", "Туда можно дойти пешком?"],
-    ["How far is Kuala Lumpur?", "Wie weit ist Kuala Lumpur?", "Далеко ли Куала-Лумпур?", "Von Port Klang ca. 1 Stunde Fahrt.", "От Порт-Кланга примерно час езды."],
+    ["How far is Kuala Lumpur?", "Wie weit ist Kuala Lumpur?", "Далеко ли Куала-Лумпур?", "Von Port Klang ca. 1 Stunde Fahrt, mit Stau auch länger.", "От Порт-Кланга примерно час езды, в пробках — дольше."],
   ]},
   { t: ["Durchsage", "Объявление"], dialog: "shuttle" },
 ]},
@@ -727,7 +728,7 @@ const RAW_DIALOGS = {
     [0, "Good morning! Welcome on board.", "Guten Morgen! Willkommen an Bord.", "Доброе утро! Добро пожаловать на борт."],
     [1, "Good morning! Thank you.", "Guten Morgen! Danke.", "Доброе утро! Спасибо."],
     [0, "Your cruise card, please.", "Ihre Bordkarte, bitte.", "Вашу круизную карту, пожалуйста."],
-    [1, "Sorry, I don't understand. Slowly, please.", "Entschuldigung, ich verstehe nicht. Langsam, bitte.", "Извините, я не понимаю. Медленнее, пожалуйста."],
+    [1, "Sorry, I don't understand. Slowly, please.", "Entschuldigung, ich verstehe nicht. Langsam, bitte.", "Извините, я не понимаю. Медленно, пожалуйста."],
     [0, "Your cruise card. The blue card.", "Ihre Bordkarte. Die blaue Karte.", "Вашу круизную карту. Синюю карту."],
     [1, "Ah, yes! Here you are.", "Ah, ja! Bitte schön.", "А, да! Вот, пожалуйста."],
     [0, "Thank you. Have a nice day!", "Danke. Einen schönen Tag!", "Спасибо. Хорошего дня!"],
@@ -753,7 +754,7 @@ const RAW_DIALOGS = {
   time: { title: ["Wann zurück an Bord?", "Когда вернуться на борт?"], icon: "⏰", who: [["Du", "Вы"], ["Crew", "Экипаж"]], lines: [
     [0, "Excuse me, what time is it?", "Entschuldigung, wie spät ist es?", "Извините, который час?"],
     [1, "It's ten o'clock.", "Es ist zehn Uhr.", "Десять часов."],
-    [0, "Thank you. What is the all aboard time?", "Danke. Wann müssen wir wieder an Bord sein?", "Спасибо. Во сколько нужно вернуться на борт?"],
+    [0, "Thank you. What time is all aboard?", "Danke. Wann müssen wir wieder an Bord sein?", "Спасибо. Во сколько нужно вернуться на борт?"],
     [1, "All aboard time is five thirty pm.", "Um 17:30 Uhr müssen alle an Bord sein.", "Все должны быть на борту в 17:30."],
     [0, "Five thirty pm. Thank you!", "17:30 Uhr. Danke!", "17:30. Спасибо!"],
     [1, "Don't be late!", "Kommen Sie nicht zu spät!", "Не опаздывайте!"],
@@ -780,6 +781,7 @@ const RAW_DIALOGS = {
     [1, "A white wine and a water, please.", "Einen Weißwein und ein Wasser, bitte.", "Белое вино и воду, пожалуйста."],
     [0, "Still or sparkling?", "Still oder mit Kohlensäure?", "Без газа или с газом?"],
     [1, "Sparkling, please.", "Mit Kohlensäure, bitte.", "С газом, пожалуйста."],
+    [0, "Are you ready to order?", "Möchten Sie bestellen?", "Вы готовы заказать?"],
     [1, "What do you recommend?", "Was empfehlen Sie?", "Что вы посоветуете?"],
     [0, "The fish is very good.", "Der Fisch ist sehr gut.", "Рыба очень хорошая."],
     [1, "Then I'd like the fish, please.", "Dann hätte ich gern den Fisch, bitte.", "Тогда я возьму рыбу, пожалуйста."],
@@ -806,7 +808,7 @@ const RAW_DIALOGS = {
   directions: { title: ["Nach dem Weg fragen", "Как пройти"], icon: "🧭", who: [["Du", "Вы"], ["Passant", "Прохожий"]], lines: [
     [0, "Excuse me! Where is the MRT station?", "Entschuldigung! Wo ist die MRT-Station?", "Извините! Где станция метро?"],
     [1, "Go straight on. Then turn left.", "Gehen Sie geradeaus. Dann biegen Sie links ab.", "Идите прямо. Потом поверните налево."],
-    [0, "Sorry. Slowly, please.", "Entschuldigung. Langsam, bitte.", "Извините. Медленнее, пожалуйста."],
+    [0, "Sorry. Slowly, please.", "Entschuldigung. Langsam, bitte.", "Извините. Медленно, пожалуйста."],
     [1, "Straight on. Then left.", "Geradeaus. Dann links.", "Прямо. Потом налево."],
     [0, "Is it far?", "Ist es weit?", "Это далеко?"],
     [1, "No. Five minutes on foot. It's next to the bank.", "Nein. Fünf Minuten zu Fuß. Es ist neben der Bank.", "Нет. Пять минут пешком. Рядом с банком."],
@@ -830,7 +832,7 @@ const RAW_DIALOGS = {
   ]},
   pharmacy: { title: ["In der Apotheke", "В аптеке"], icon: "💊", who: [["Apothekerin", "Фармацевт"], ["Du", "Вы"]], lines: [
     [0, "Hello! Can I help you?", "Hallo! Kann ich Ihnen helfen?", "Здравствуйте! Вам помочь?"],
-    [1, "Yes, please. I feel seasick.", "Ja, bitte. Mir ist seekrank.", "Да, пожалуйста. Меня укачало."],
+    [1, "Yes, please. I feel seasick.", "Ja, bitte. Ich bin seekrank.", "Да, пожалуйста. Меня укачало."],
     [0, "Take this. One tablet, twice a day.", "Nehmen Sie das. Eine Tablette, zweimal am Tag.", "Возьмите это. Одна таблетка два раза в день."],
     [1, "Twice a day. OK. And I need a plaster.", "Zweimal am Tag. Okay. Und ich brauche ein Pflaster.", "Два раза в день. Хорошо. И мне нужен пластырь."],
     [0, "Here you are. That's ten dollars.", "Bitte schön. Das macht zehn Dollar.", "Вот, пожалуйста. С вас десять долларов."],
@@ -846,7 +848,7 @@ const RAW_DIALOGS = {
     [0, "I'm from Germany. And you?", "Ich komme aus Deutschland. Und Sie?", "Я из Германии. А вы?"],
     [1, "I'm from Australia. Is this your first cruise?", "Ich komme aus Australien. Ist das Ihre erste Kreuzfahrt?", "Я из Австралии. Это ваш первый круиз?"],
     [0, "Yes, it is. And you?", "Ja. Und Ihre?", "Да. А у вас?"],
-    [1, "No, my third. Have a nice day!", "Nein, meine dritte. Einen schönen Tag!", "Нет, третий. Хорошего дня!"],
+    [1, "No, it's my third. Have a nice day!", "Nein, meine dritte. Einen schönen Tag!", "Нет, уже третий. Хорошего дня!"],
     [0, "You too!", "Ihnen auch!", "И вам тоже!"],
   ], qs: [
     [["Woher kommt der Mann?", "Откуда мужчина?"], [["Aus Australien", "Из Австралии"], ["Aus Amerika", "Из Америки"], ["Aus England", "Из Англии"]]],
@@ -988,7 +990,7 @@ de: {
       • Tagesziel 2× = etwa 2 Lektionen ≈ 10 Minuten.<br>
       • <b>Lernkarten:</b> Beim ersten Mal fragt das iPhone, ob die App das Mikrofon benutzen darf → „Erlauben“. Klappt es nicht: iPhone-Einstellungen → Allgemein → Tastaturen → „Diktierfunktion“ einschalten.<br>
       • Läuft auch ohne Internet (z. B. auf See), wenn die App einmal geöffnet war.<br>
-      • Bessere Stimmen: iPhone-Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Englisch → z. B. „Daniel (Erweitert)“ laden.`,
+      • <b>Stimme zu undeutlich?</b> Oben bei „🔊 Stimme“ eine ♀-Stimme wählen, z. B. <b>Samantha</b>. Noch klarer: iPhone-Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Englisch → „Samantha“ → die bessere Version (⭐ „Erweitert“/„Premium“) laden.`,
   reset: "Fortschritt zurücksetzen", resetT: "Wirklich zurücksetzen?", resetS: "Alle Lektionen, XP und der Streak werden gelöscht.",
   resetNo: "Nein, behalten", resetYes: "Ja, alles löschen", footer: "Ahoy! Englisch · mit ❤️ gemacht",
   weekdays: "SoMoDiMiDoFrSa",
@@ -1048,7 +1050,7 @@ ru: {
       • Цель дня 2× = примерно 2 урока ≈ 10 минут.<br>
       • <b>Карточки:</b> в первый раз iPhone спросит, можно ли использовать микрофон → «Разрешить». Если не работает: Настройки iPhone → Основные → Клавиатуры → включить «Диктовку».<br>
       • Работает и без интернета (например, в море), если приложение уже хоть раз открывали.<br>
-      • Голоса получше: Настройки iPhone → Универсальный доступ → Устный контент → Голоса → Английский → например, загрузить «Daniel (улучшенный)».`,
+      • <b>Голос неразборчивый?</b> Выше в «🔊 Голос» выберите голос с ♀, например <b>Samantha</b>. Ещё чётче: Настройки iPhone → Универсальный доступ → Устный контент → Голоса → Английский → «Samantha» → загрузить улучшенную версию (⭐).`,
   reset: "Сбросить прогресс", resetT: "Точно сбросить?", resetS: "Все уроки, XP и серия будут удалены.",
   resetNo: "Нет, оставить", resetYes: "Да, удалить всё", footer: "Ahoy! English · сделано с ❤️",
   weekdays: "ВсПнВтСрЧтПтСб",
@@ -1157,7 +1159,9 @@ function cardFoot() {
     stopSpeak();
     const m = $("#mic"); m.classList.add("on"); m.innerHTML = "👂 " + T.listening; m.disabled = true;
     $("#heard").textContent = T.listening;
-    listenOnce(alts => cardResult(speechMatch(alts, C.q[0].it.en), alts[0]), err => {
+    listenOnce(alts => { const it = C.q[0].it;
+      const ok = speechMatch(alts, it.en) || Object.values(ITEMS).some(x => x.id !== it.id && conflict(x, it) && speechMatch(alts, x.en));
+      cardResult(ok, alts[0]); }, err => {
       if (err === "not-allowed" || err === "service-not-allowed" || err === "audio-capture") {
         NOMIC = true; $("#heard").innerHTML = T.micDenied; cardFoot();
       } else { $("#heard").textContent = T.nothingHeard; cardFoot(); }
@@ -1225,6 +1229,7 @@ function viewCards() {
 }
 function bindCards(root) { $$("[data-k]", root).forEach(b => b.onclick = () => startCards(b.dataset.k)); }
 
+const APP_VERSION = "2026-12-16";
 // ===== Ahoy! Englisch – App-Logik =====
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -1258,7 +1263,9 @@ let S = load();
 if (!S.settings.departure) { S.settings.departure = "2027-02-02"; }
 function load() {
   try { if (!localStorage.getItem(KEY) && localStorage.getItem(T.oldKey)) { const o = JSON.parse(localStorage.getItem(T.oldKey));
-    localStorage.setItem(KEY, JSON.stringify({ settings: o.settings || {}, installHidden: !!o.installHidden })); } } catch (e) {}
+    // Alte Version: Lektionen passen nicht mehr, aber XP, Streak, Kalender und Einstellungen werden übernommen
+    localStorage.setItem(KEY, JSON.stringify({ settings: o.settings || {}, installHidden: !!o.installHidden,
+      xp: o.xp || 0, streak: o.streak || 0, last: o.last || "", days: o.days || {} })); } } catch (e) {}
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) return { ...JSON.parse(JSON.stringify(DEF)), ...s, settings: { ...DEF.settings, ...(s.settings || {}) } }; } catch (e) {}
   return JSON.parse(JSON.stringify(DEF));
 }
@@ -1305,13 +1312,18 @@ const currentIdx = () => { const i = LESSONS.findIndex(L => !S.done[L.key]); ret
 // ---------- Sprachausgabe ----------
 const HAS_TTS = "speechSynthesis" in window;
 const NOVELTY = /Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Fred|Junior|Kathy|Ralph|Grandma|Grandpa|Eddy|Flo|Reed|Rocko|Sandy|Shelley/;
-const GOOD = ["Daniel", "Samantha", "Karen", "Arthur", "Martha", "Serena", "Moira", "Kate", "Oliver", "Tessa", "Google UK English Female", "Google UK English Male", "Google US English"];
+// Klare Frauenstimmen zuerst (Samantha = Standard-Frauenstimme auf jedem iPhone, sehr deutlich)
+const FEMALE = ["Samantha", "Ava", "Allison", "Susan", "Zoe", "Nicky", "Karen", "Serena", "Kate", "Martha", "Moira", "Tessa", "Fiona", "Victoria", "Google US English", "Google UK English Female", "Microsoft Aria", "Microsoft Jenny", "Microsoft Zira"];
+const MALE = ["Daniel", "Arthur", "Oliver", "Alex", "Aaron", "Tom", "Rishi", "Gordon", "Google UK English Male", "Microsoft Guy", "Microsoft David"];
+const GOOD = [...FEMALE, ...MALE];
+const isFemale = v => FEMALE.some(n => v.name.includes(n));
+const isMale = v => MALE.some(n => v.name.includes(n));
 let VOICES = [];
 function loadVoices() {
   if (!HAS_TTS) return;
   const v = speechSynthesis.getVoices().filter(x => /^en([-_]|$)/i.test(x.lang) && !NOVELTY.test(x.name));
   const score = x => { let s = 0; const i = GOOD.findIndex(n => x.name.includes(n)); if (i >= 0) s += 100 - i;
-    if (/Enhanced|Premium|Erweitert/i.test(x.name)) s += 40; if (/en[-_]GB/i.test(x.lang)) s += 20; if (/en[-_]US/i.test(x.lang)) s += 10; return s; };
+    if (/Enhanced|Premium|Erweitert|Verbessert|\(Natural\)/i.test(x.name)) s += 15; if (isFemale(x)) s += 60; if (/en[-_]US/i.test(x.lang)) s += 8; return s; };
   VOICES = v.sort((a, b) => score(b) - score(a));
 }
 if (HAS_TTS) { loadVoices(); speechSynthesis.onvoiceschanged = () => { loadVoices(); if (VIEW === "me") render(); }; }
@@ -1334,11 +1346,12 @@ function speak(text, o = {}) {
   if (!o.queue) speechSynthesis.cancel();
   const turtle = !!o.slow, slowSet = S.settings.slow;
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  const rate = turtle ? (ios ? 0.35 : 0.55) : slowSet ? (ios ? 0.5 : 0.7) : 0.92;
+  const rate = turtle ? (ios ? 0.35 : 0.55) : slowSet ? (ios ? 0.5 : 0.7) : (ios ? 0.85 : 0.9);
   const t = sayText(text);
   const pieces = turtle ? chunks(t, 2) : slowSet ? chunks(t, 4) : [t];
   const list = voiceList(); const n = o.voice || 0;
-  const v = list.length ? list[n % list.length] : null;
+  let v = list.length ? list[n % list.length] : null;
+  if (n === 1) { const m = list.find(isMale); if (m) v = m; }
   pieces.forEach((piece, i) => {
     const u = new SpeechSynthesisUtterance(piece);
     if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "en-GB";
@@ -1384,12 +1397,21 @@ document.addEventListener("click", e => {
 const spk = (text, slow) => `<button class="spk${slow ? " slow" : ""}" data-say="${esc(text)}"${slow ? ' data-slow="1"' : ""} aria-label="${T.listenAria}">${slow ? "🐢" : "🔊"}</button>`;
 
 // ---------- Übungen erzeugen ----------
+// Zwei Einträge „kollidieren“, wenn sie dasselbe bedeuten könnten (z. B. card/map = Karte).
+// Solche dürfen nie gleichzeitig als Antwortmöglichkeiten oder Paare auftauchen.
+const segs = t => short(t).toLowerCase().replace(/[.,!?…]/g, "").split(/\s*[\/;]\s*/).map(x => x.trim()).filter(Boolean);
+function conflict(a, b) {
+  if (a.id === b.id) return true;
+  if (norm(a.en) === norm(b.en) || norm(a.en).replace(/!$/, "") === norm(b.en)) return true;
+  const sa = segs(a.de), sb = segs(b.de);
+  return sa.some(x => sb.includes(x));
+}
 function distract(item, field, n) {
   const own = unitItems(item.u), all = Object.values(ITEMS);
   const val = x => field === "de" ? short(x.de) : x.en;
   const seen = new Set([norm(val(item))]), out = [];
   for (const pool of [own, all]) {
-    for (const x of shuffle(pool.filter(x => x.id !== item.id && x.phrase === item.phrase))) {
+    for (const x of shuffle(pool.filter(x => x.phrase === item.phrase && !conflict(x, item)))) {
       const k = norm(val(x)); if (seen.has(k)) continue; seen.add(k); out.push(val(x)); if (out.length >= n) return out;
     }
   }
@@ -1400,6 +1422,13 @@ function ex1(it) { return it.phrase ? pick([{ t: "mc", dir: "en2de" }, { t: "mc"
 function ex2(it) { return it.phrase ? (longS(it) ? pick([{ t: "build" }, { t: "gap" }, { t: "mc", dir: "de2en" }]) : pick([{ t: "build" }, { t: "build" }, { t: "lbuild" }, { t: "gap" }])) : pick([{ t: "mc", dir: "de2en" }, { t: "listen" }]); }
 const withItem = (e, it) => ({ ...e, item: it });
 
+function pickPairs(items) {
+  const okLen = x => x.en.length <= 24 && short(x.de).length <= 26;
+  const out = [];
+  for (const x of shuffle(items.filter(okLen))) { if (out.every(o => !conflict(o, x))) out.push(x); }
+  const long = out.some(x => x.en.length > 14 || short(x.de).length > 16);
+  return out.slice(0, long ? 4 : 5);
+}
 function genLesson(L) {
   if (L.dialog) return genDialogLesson(L);
   const first = !S.done[L.key], items = L.items, many = items.length > 8, seq = [];
@@ -1407,7 +1436,7 @@ function genLesson(L) {
     if (first) seq.push({ t: "intro", item: it });
     if (!many || i % 2 === 1 || !first) seq.push(withItem(ex1(it), it));
   });
-  const m = shuffle(items.filter(x => short(x.de).length <= 30)).slice(0, 5);
+  const m = pickPairs(items);
   if (m.length >= 3) seq.push({ t: "match", items: m });
   const r2 = shuffle(items).sort((a, b) => b.phrase - a.phrase).slice(0, 5).map(it => withItem(ex2(it), it));
   const rev = pickReview(3, items.map(x => x.id)).map(easyEx);
@@ -1428,7 +1457,7 @@ function genPractice() {
   const top = learned.map(it => ({ it, w: reviewWeight(it) }))
     .sort((a, b) => b.w - a.w).slice(0, 10).map(x => x.it);
   const seq = top.map(it => withItem(it.phrase ? pick(longS(it) ? [{ t: "build" }, { t: "gap" }, { t: "listen" }] : [{ t: "build" }, { t: "lbuild" }, { t: "gap" }, { t: "listen" }]) : pick([{ t: "mc", dir: "de2en" }, { t: "listen" }, { t: "mc", dir: "en2de" }]), it));
-  const m = shuffle(top.filter(x => short(x.de).length <= 30)).slice(0, 5);
+  const m = pickPairs(top);
   if (m.length >= 3) seq.splice(4, 0, { t: "match", items: m });
   return seq;
 }
@@ -1815,13 +1844,13 @@ function viewMe() {
       <div class="set-row"><label for="dep">${T.departure}</label><input type="date" id="dep" value="${S.settings.departure}"></div>
       <div class="set-row"><label>${T.goal}</label><div class="seg" id="goal">${[10, 20, 30].map(g => `<button data-g="${g}" class="${S.settings.goal === g ? "on" : ""}">${g / 10}×</button>`).join("")}</div></div>
       <div class="set-row"><label>${T.tempo}</label><div class="seg" id="spd"><button data-s="0" class="${S.settings.slow ? "" : "on"}">${T.normal}</button><button data-s="1" class="${S.settings.slow ? "on" : ""}">${T.slowLbl}</button></div></div>
-      <div class="set-row"><label for="vc">${T.voice}</label>${vs.length ? `<select id="vc">${vs.map(v => `<option value="${esc(v.name)}"${v === vs[0] ? " selected" : ""}>${esc(v.name)} (${esc(v.lang)})</option>`).join("")}</select>` : `<small class="sub">${T.standard}</small>`}</div>
+      <div class="set-row"><label for="vc">${T.voice}</label>${vs.length ? `<select id="vc">${vs.map(v => `<option value="${esc(v.name)}"${v === vs[0] ? " selected" : ""}>${isFemale(v) ? "♀ " : isMale(v) ? "♂ " : ""}${esc(v.name.replace(/\s*\(.*?\)/, ""))} (${esc(v.lang.replace("_", "-"))})${/Enhanced|Premium|Erweitert|Verbessert/i.test(v.name) ? " ⭐" : ""}</option>`).join("")}</select>` : `<small class="sub">${T.standard}</small>`}</div>
       <div class="set-row"><label>${T.sounds}</label><div class="seg" id="snd"><button data-v="1" class="${S.settings.sound ? "on" : ""}">${T.on}</button><button data-v="0" class="${S.settings.sound ? "" : "on"}">${T.off}</button></div></div>
       <button class="btn ghost small" id="test" style="margin-top:8px">${T.testVoice}</button>
     </div>
     <div class="card" style="font-size:16px">${T.help}</div>
     <button class="btn ghost small" id="reset" style="color:var(--bad);margin-top:6px">${T.reset}</button>
-    <p class="sub" style="text-align:center;font-size:13px;margin-top:20px">${T.footer}</p>`;
+    <p class="sub" style="text-align:center;font-size:13px;margin-top:20px">${T.footer} · v${APP_VERSION}</p>`;
 }
 function bindMe(root) {
   $("#dep", root).onchange = e => { S.settings.departure = e.target.value; save(); };
